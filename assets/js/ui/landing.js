@@ -41,9 +41,15 @@ export function initLanding(root) {
       el.append(wd);
     });
   };
-  names.forEach(split);
-  items.forEach((it) => $$('.land__meta, .land__desc', it).forEach((el) => { el.setAttribute('aria-label', el.textContent.trim()); split(el); $$('.sx-w', el).forEach((w) => w.setAttribute('aria-hidden', 'true')); }));
-  prices.forEach(split);
+  // only the perfume shown and its neighbours are set as letters; the others wait their turn
+  const done = new Set();
+  const letters = (k) => {
+    if (done.has(k)) return;
+    done.add(k);
+    if (names[k]) { split(names[k]); names[k].classList.add('is-set'); }
+    if (prices[k]) split(prices[k]);
+    if (items[k]) $$('.land__meta, .land__desc', items[k]).forEach((el) => { el.setAttribute('aria-label', el.textContent.trim()); split(el); $$('.sx-w', el).forEach((w) => w.setAttribute('aria-hidden', 'true')); });
+  };
 
   // the bottle follows the pointer flat, like a sticker, its light follows too, and the leaves drift the other way (mouse only)
   let raf = 0, mx = 0, my = 0, tx = 0, ty = 0;
@@ -75,13 +81,22 @@ export function initLanding(root) {
     el.classList.toggle('is-leaving', k === was && was !== now);
   });
 
+  // the perfumes either side are drawn ahead, unseen (see .is-near), so a change never waits for a bottle
+  const near = () => bottles.forEach((b, k) => {
+    const by = k === (index + 1) % n || k === (index - 1 + n) % n;
+    if (by || k === index) letters(k);
+    b.classList.toggle('is-near', n > 1 && k !== index && by);
+  });
+
   const show = (i, dir = 1) => {
     if (n < 2) return;
     const was = index;
     index = (i + n) % n;
     if (index === was) return;
+    if (!done.has(index)) { letters(index); void land.offsetWidth; }   // a quick second press
     land.style.setProperty('--dir', String(dir));
     [names, bottles, prices, items].forEach((list) => mark(list, index, was));
+    later(near, still ? 20 : 1350);
     items.forEach((el, k) => { el.toggleAttribute('inert', k !== index); el.setAttribute('aria-hidden', k === index ? 'false' : 'true'); });
     prices.forEach((el, k) => el.setAttribute('aria-hidden', k === index ? 'false' : 'true'));
     const it = items[index];
@@ -122,6 +137,7 @@ export function initLanding(root) {
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) (dx < 0) === (document.documentElement.dir !== 'rtl') ? next() : prev();
   }, { passive: true });
 
+  near();
   const io = new IntersectionObserver(([en]) => { inView = en.isIntersecting; schedule(); }, { threshold: 0.4 });
   io.observe(land);
   offs.push(() => io.disconnect());

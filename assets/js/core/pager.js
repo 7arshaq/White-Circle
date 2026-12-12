@@ -3,7 +3,7 @@
    A screen holding more than fits (a long chapter, the full list of perfumes) is read through first with a weighted,
    easing scroll, and only at its end does the next screen come. Phones and tablets use the browser's own snapping
    (scroll-snap) so their native fling still feels right. Anything that scrolls on its own (the bag, menus, search, the
-   map, a horizontal rail) keeps its own scrolling. With less motion asked for, screens change at once.
+   map, a horizontal rail) keeps its own scrolling. (Since then: on phones and tablets the page simply scrolls.) With less motion asked for, screens change at once.
 
    The pager marks the screen in view with .is-here (entrance motion keys off it), numbers each screen's folio
    ("02 / 07"), and sets html.on-first while the first screen is in view (the WhatsApp float waits until it is not). */
@@ -32,6 +32,9 @@ export function initPager() {
   const maxY = () => Math.max(0, root.scrollHeight - vh());
   const locked = () => root.style.overflow === 'hidden' || document.body.style.overflow === 'hidden';
 
+  const seen = fine || !('IntersectionObserver' in window) ? null
+    : new IntersectionObserver((ens) => ens.forEach((en) => { if (en.isIntersecting) en.target.classList.add('was-here'); }), { rootMargin: '0px 0px 30% 0px' });
+
   // a screen is any block of the page's main content (a container marked [data-screens] gives its own children
   // instead), then the footer
   const collect = () => {
@@ -55,6 +58,7 @@ export function initPager() {
       el.querySelectorAll('[data-folio-n]').forEach((n) => { n.textContent = `${pad(i + 1)} / ${pad(stops.length)}`; });
     });
     current = -1;
+    if (seen) { seen.disconnect(); stops.forEach((el) => seen.observe(el)); }
     sync();
   };
 
@@ -227,7 +231,7 @@ export function initPager() {
     if (!target) return;
     e.preventDefault();
     history.replaceState(history.state, '', u.hash);
-    glide(topOf(target));
+    glide(topOf(target) - (fine ? 0 : 64));
   });
 
   refreshHook = () => { collect(); snapOn(); };

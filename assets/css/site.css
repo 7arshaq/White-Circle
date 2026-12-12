@@ -165,7 +165,7 @@ html:is([lang="ar"], [lang="ur"], [lang="hi"]) :is(.sec__title, .showcase__giant
 .split .wd { display: inline-block; white-space: nowrap; }
 .split .ch { display: inline-block; }
 .js .split.is-ready .ch { opacity: 0; filter: blur(8px); transform: translateY(.2em); }
-.js .split.is-ready.is-in .ch { opacity: 1; filter: blur(0); transform: none; transition: opacity 700ms ease calc(var(--c, 0) * 24ms), filter 800ms ease calc(var(--c, 0) * 24ms), transform 1000ms var(--ease-out) calc(var(--c, 0) * 24ms); }
+.js .split.is-ready.is-in .ch { opacity: 1; filter: none; transform: none; transition: opacity 700ms ease calc(var(--c, 0) * 24ms), filter 800ms ease calc(var(--c, 0) * 24ms), transform 1000ms var(--ease-out) calc(var(--c, 0) * 24ms); }
 
 /* ------------------------------------------------------------------ buttons: rectangles with a fill that rises from below */
 .btn {
@@ -475,7 +475,7 @@ html.vt-run .hdr { view-transition-name: hdr; }
     :is(.sec__text, .ad__text, .sec__head .btn, .ad__copy .btn, .since__body .btn, .since__body .values, .about__fact p, .about__anatomy, .visit__card, .story__end .story__sig) { animation: wc-focus linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
   }
 }
-@keyframes wc-focus { from { opacity: 0; filter: blur(10px); transform: translateY(36px); } to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes wc-focus { from { opacity: 0; filter: blur(10px); transform: translateY(36px); } to { opacity: 1; filter: none; transform: none; } }
 @keyframes print-in { from { transform: scale(1.1); clip-path: inset(100% 0 0 0); } to { transform: scale(1); clip-path: inset(0 0 0 0); } }
 @keyframes drift { from { translate: 0 calc(var(--drift, 60) * 1px); } to { translate: 0 calc(var(--drift, 60) * -1px); } }
 
@@ -504,7 +504,7 @@ html.vt-run .hdr { view-transition-name: hdr; }
 .showcase__giant { transition: transform 1400ms var(--ease-out); }
 .showcase__giant .ch { display: inline-block; opacity: 0; filter: blur(9px); transform: translateY(.16em); }
 .showcase__giant.is-leaving .ch { opacity: 0; filter: blur(7px); transform: translateY(-.12em); transition: opacity 520ms ease calc(var(--r, 0) * 300ms), filter 560ms ease calc(var(--r, 0) * 300ms), transform 800ms var(--ease-out) calc(var(--r, 0) * 300ms); }
-.showcase__giant.is-active .ch { opacity: 1; filter: blur(0); transform: none; transition: opacity 900ms ease calc(380ms + var(--c, 0) * 14ms + var(--r, 0) * 520ms), filter 1000ms ease calc(380ms + var(--c, 0) * 14ms + var(--r, 0) * 520ms), transform 1300ms var(--ease-out) calc(380ms + var(--c, 0) * 14ms + var(--r, 0) * 520ms); }
+.showcase__giant.is-active .ch { opacity: 1; filter: none; transform: none; transition: opacity 900ms ease calc(380ms + var(--c, 0) * 14ms + var(--r, 0) * 520ms), filter 1000ms ease calc(380ms + var(--c, 0) * 14ms + var(--r, 0) * 520ms), transform 1300ms var(--ease-out) calc(380ms + var(--c, 0) * 14ms + var(--r, 0) * 520ms); }
 .sc-cards { position: absolute; inset: 0; z-index: 1; transition: opacity 900ms ease 100ms; }
 .sc-card {
   position: absolute; left: 0; top: 0; width: var(--cw, 240px); transform-origin: 50% 100%;
@@ -553,7 +553,7 @@ html.vt-run .hdr { view-transition-name: hdr; }
 .sx-w { display: inline-block; white-space: nowrap; }
 .sx-l { display: inline-block; opacity: 0; filter: blur(6px); transform: translateY(.45em); }
 :is(.showcase__item, .showcase__pr).is-active .sx-l {
-  opacity: 1; filter: blur(0); transform: none;
+  opacity: 1; filter: none; transform: none;
   transition: opacity 760ms ease calc(260ms + var(--w, 0) * 34ms + var(--r, 0) * 380ms), filter 900ms ease calc(260ms + var(--w, 0) * 34ms + var(--r, 0) * 380ms), transform 1100ms var(--ease-out) calc(260ms + var(--w, 0) * 34ms + var(--r, 0) * 380ms);
 }
 :is(.showcase__item, .showcase__pr).is-leaving .sx-l {

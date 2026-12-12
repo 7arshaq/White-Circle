@@ -2,6 +2,7 @@
    and re-runs the page part after every in-place navigation. */
 import { $ } from './core/dom.js';
 import { initRouter } from './core/router.js';
+import { warmPage, warmEffects } from './core/warm.js';
 import { initDrawers, closeAll } from './ui/drawers.js';
 import { initCart } from './ui/cart.js';
 import { initWish, syncWish } from './ui/wish.js';
@@ -49,6 +50,7 @@ function startPage(main) {
     try { const c = init(main); if (typeof c === 'function') cleanups.push(c); }
     catch (e) { console.error(e); }
   }
+  cleanups.push(warmPage(main));
   syncWish(main);
   syncNav();
   document.documentElement.dataset.page = page || '';
@@ -81,6 +83,7 @@ function boot() {
   initFooter();
   initPager();
   initCredits();
+  warmEffects();
   lift();
   initRouter({
     before: () => {

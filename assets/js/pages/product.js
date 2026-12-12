@@ -23,7 +23,7 @@ export function initProduct(root) {
   const off = $('[data-off]', pdp);
   const stock = $('[data-stock-line]', pdp);
   const wa = $('[data-wa-product]', pdp);
-  const barPrice = $('[data-buybar-price]', pdp);
+  const barPrices = $$('[data-buybar-price]', pdp);
   const qtyIn = $('[data-qty-input]', pdp);
   const addBtn = $('[data-add-main]', pdp);
   const waText = wa && $('[data-wa-text]', wa);
@@ -35,7 +35,7 @@ export function initProduct(root) {
     if (!v) return;
     vid = v.id;
     swapText(now, money(v.price));
-    if (barPrice) barPrice.textContent = money(v.price);
+    barPrices.forEach((b) => { b.textContent = money(v.price); });
     was.hidden = !v.was;
     if (v.was) wasV.textContent = money(v.was);
     off.hidden = !v.off;
@@ -89,17 +89,42 @@ export function initProduct(root) {
   /* buy bar on phones once the main button scrolls away */
   const bar = $('[data-buybar]', pdp);
   if (bar && addBtn) {
-    const io = new IntersectionObserver(([en]) => {
-      const show = !en.isIntersecting && en.boundingClientRect.top < 0;
-      bar.classList.toggle('is-on', show);
-      bar.setAttribute('aria-hidden', show ? 'false' : 'true');
-      $('button', bar).tabIndex = show ? 0 : -1;
-    }, { threshold: 0 });
-    io.observe(addBtn);
+    // beside the bar, the WhatsApp button turns from "chat with us" into ordering this very perfume (its size and
+    // quantity too), and back again when the bar leaves
+    const float = $('[data-wafloat]');
+    const label = float && $('.wafloat__label', float);
+    const chat = float && { href: float.dataset.chat || float.href, name: float.dataset.name || float.getAttribute('aria-label'), text: label.dataset.text || label.textContent };
+    if (float) { float.dataset.chat = chat.href; float.dataset.name = chat.name; label.dataset.text = chat.text; }
+    let on = false, past = false, foot = false;
+    const pair = () => {
+      if (!float || !wa) return;
+      float.classList.toggle('is-order', on);
+      float.href = on ? wa.href : chat.href;
+      float.setAttribute('aria-label', on ? (waText?.textContent || chat.name) : chat.name);
+      label.textContent = on ? (waText?.textContent === wa.dataset.tRestock ? wa.dataset.tAsk : wa.dataset.tOrder) : chat.text;
+    };
+    const set = () => {
+      const show = past && !foot && getComputedStyle(bar).display !== 'none';
+      if (show === on) return;
+      on = show;
+      bar.classList.toggle('is-on', on);
+      bar.setAttribute('aria-hidden', on ? 'false' : 'true');
+      $('button', bar).tabIndex = on ? 0 : -1;
+      document.documentElement.classList.toggle('has-buybar', on);
+      pair();
+    };
+    // read on every scroll: a jump back to the top passes the button without ever showing it
+    let look = 0;
+    const onPast = () => { if (!look) look = requestAnimationFrame(() => { look = 0; past = addBtn.getBoundingClientRect().bottom < 64; set(); }); };
+    window.addEventListener('scroll', onPast, { passive: true });
+    window.addEventListener('resize', onPast, { passive: true });
+    onPast();
     const footer = $('.ftr');
-    const io2 = footer && new IntersectionObserver(([en]) => { if (en.isIntersecting) bar.classList.remove('is-on'); }, { threshold: 0 });
+    const io2 = footer && new IntersectionObserver(([en]) => { foot = en.isIntersecting; set(); }, { threshold: 0 });
     footer && io2.observe(footer);
-    offs.push(() => { io.disconnect(); io2?.disconnect(); });
+    const mo = wa && new MutationObserver(() => { if (on) pair(); });
+    mo?.observe(wa, { attributes: true, attributeFilter: ['href'] });
+    offs.push(() => { cancelAnimationFrame(look); window.removeEventListener('scroll', onPast); window.removeEventListener('resize', onPast); io2?.disconnect(); mo?.disconnect(); on = false; pair(); document.documentElement.classList.remove('has-buybar'); });
   }
 
   /* the scent chapter: the page takes on the product's colour while it is in view */

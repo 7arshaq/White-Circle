@@ -137,7 +137,7 @@ html.pager-touch [data-screen] { scroll-snap-align: start; }
   font-size: min(30vh, calc(128vw / var(--len, 6)), 23rem); color: rgba(13, 13, 13, .13);
 }
 html:is([lang="ar"], [lang="ur"]) .land__name { line-height: 1.2; letter-spacing: 0; }
-.land__name.is-active .sx-l { opacity: 1; filter: blur(0); transform: none; transition: opacity 900ms ease calc(200ms + var(--r, 0) * 560ms), filter 1000ms ease calc(200ms + var(--r, 0) * 560ms), transform 1300ms var(--ease-out) calc(200ms + var(--r, 0) * 560ms); }
+.land__name.is-active .sx-l { opacity: 1; filter: none; transform: none; transition: opacity 900ms ease calc(200ms + var(--r, 0) * 560ms), filter 1000ms ease calc(200ms + var(--r, 0) * 560ms), transform 1300ms var(--ease-out) calc(200ms + var(--r, 0) * 560ms); }
 .land__name.is-leaving .sx-l { opacity: 0; filter: blur(8px); transform: translateY(-.12em); transition: opacity 520ms ease calc(var(--r, 0) * 260ms), filter 520ms ease calc(var(--r, 0) * 260ms), transform 800ms var(--ease-out) calc(var(--r, 0) * 260ms); }
 .land__emblem { position: absolute; left: var(--em-x, 30%); top: var(--em-y, 30%); width: clamp(30px, 3.2vw, 54px); height: auto; translate: 0 -135%; fill: rgba(13, 13, 13, .2); transition: left 900ms var(--ease-out), top 900ms var(--ease-out); }
 
@@ -166,7 +166,7 @@ html:is([lang="ar"], [lang="ur"]) .land__name { line-height: 1.2; letter-spacing
 .land__price { display: grid; margin: 0; font-family: var(--f-display); font-size: clamp(1.2rem, 1rem + .5vw, 1.55rem); line-height: 1.2; text-align: center; }
 .land__pr { grid-area: 1 / 1; visibility: hidden; transition: visibility 0s linear 900ms; }
 .land__pr.is-active, .land__pr.is-leaving { visibility: visible; transition: visibility 0s; }
-.land__pr.is-active .sx-l { opacity: 1; filter: blur(0); transform: none; transition: opacity 700ms ease calc(520ms + var(--r, 0) * 300ms), filter 800ms ease calc(520ms + var(--r, 0) * 300ms), transform 1000ms var(--ease-out) calc(520ms + var(--r, 0) * 300ms); }
+.land__pr.is-active .sx-l { opacity: 1; filter: none; transform: none; transition: opacity 700ms ease calc(520ms + var(--r, 0) * 300ms), filter 800ms ease calc(520ms + var(--r, 0) * 300ms), transform 1000ms var(--ease-out) calc(520ms + var(--r, 0) * 300ms); }
 .land__pr.is-leaving .sx-l { opacity: 0; filter: blur(4px); transform: translateY(-.35em); transition: opacity 360ms ease, filter 360ms ease, transform 600ms var(--ease-out); }
 .land__get {
   position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 210px; height: 54px; padding: 0 44px;
@@ -182,7 +182,7 @@ html:is([lang="ar"], [lang="ur"]) .land__name { line-height: 1.2; letter-spacing
 .land__item.is-active, .land__item.is-leaving { visibility: visible; transition: visibility 0s; }
 .land__meta { margin: 0; font-size: 10.5px; font-weight: 500; letter-spacing: var(--track-l); text-transform: uppercase; color: var(--ink-3); }
 .land__desc { margin: 0; font-family: var(--f-display); font-size: 1.05rem; line-height: 1.5; color: var(--ink-2); }
-.land__item.is-active .sx-l { opacity: 1; filter: blur(0); transform: none; transition: opacity 700ms ease calc(420ms + var(--w, 0) * 26ms + var(--r, 0) * 260ms), filter 800ms ease calc(420ms + var(--w, 0) * 26ms + var(--r, 0) * 260ms), transform 1000ms var(--ease-out) calc(420ms + var(--w, 0) * 26ms + var(--r, 0) * 260ms); }
+.land__item.is-active .sx-l { opacity: 1; filter: none; transform: none; transition: opacity 700ms ease calc(420ms + var(--w, 0) * 26ms + var(--r, 0) * 260ms), filter 800ms ease calc(420ms + var(--w, 0) * 26ms + var(--r, 0) * 260ms), transform 1000ms var(--ease-out) calc(420ms + var(--w, 0) * 26ms + var(--r, 0) * 260ms); }
 .land__item.is-leaving .sx-l { opacity: 0; filter: blur(4px); transform: translateY(-.3em); transition: opacity 340ms ease, filter 340ms ease, transform 600ms var(--ease-out); }
 
 .land__arrow { position: absolute; top: 50%; z-index: 4; display: grid; place-items: center; width: 44px; height: 44px; translate: 0 -50%; color: var(--ink-3); transition: color 300ms ease, translate 420ms var(--ease-out); }
@@ -1378,3 +1378,124 @@ html:has(.sigc.is-here) .grain, html:has(.adpic--bg-fabric.is-here) .grain, html
 html:is([lang="ar"], [lang="ur"]) .sigc__card { --cw: .4; --ov: .1cqw; }
 html[lang="hi"] .sigc__card { --cw: .5; --ov: .3cqw; }
 html[lang="ru"] .sigc__card { --cw: .6; }
+
+/* the background art keeps a layer of its own, so letters moving over it never ask for it to be drawn again */
+.bgart img { will-change: transform; }
+/* core/warm.js: each effect drawn once, all but invisible, while the opening screen is up */
+.warm { position: fixed; left: 0; top: 0; z-index: 401; width: 60px; height: 60px; overflow: hidden; opacity: .02; pointer-events: none; }
+.warm > * { position: absolute; left: 0; top: 0; width: 40px; height: 40px; }
+.warm b { font: 24px var(--f-display); animation: warm-blur 500ms linear 3 alternate; will-change: filter, opacity, transform; }
+.warm img { object-fit: contain; filter: drop-shadow(0 34px 30px rgba(0, 0, 0, .26)) drop-shadow(0 8px 10px rgba(0, 0, 0, .12)); rotate: -12deg; will-change: transform; }
+.warm i { -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; background: linear-gradient(104deg, transparent, #fff, transparent); mix-blend-mode: screen; rotate: 9deg; will-change: transform; }
+.warm u { -webkit-backdrop-filter: blur(22px) saturate(170%) brightness(1.05); backdrop-filter: blur(22px) saturate(170%) brightness(1.05); background: rgba(246, 245, 242, .62); }
+.warm s { background: #999; clip-path: inset(20% 0 0 0); filter: brightness(.55); will-change: transform; }
+@keyframes warm-blur { from { filter: blur(8px); opacity: .2; transform: translateY(.2em); } to { filter: blur(.5px); opacity: 1; transform: none; } }
+
+/* drawn ahead: what is about to arrive waits all but invisible instead of fully so. A browser skips anything at
+   opacity 0 and would draw it, shadows, masks and all, in the middle of its entrance */
+.land__bottle.is-near:not(.is-active):not(.is-leaving) { opacity: .004; }
+.has-pager .scr:not(.was-here) [data-in], .js [data-reveal]:not(.is-in) { opacity: .004; }
+/* the light that follows the pointer is one soft spot that slides; it used to be painted again at every move */
+.land__gloss::after, .pstage__gloss::after {
+  inset: -50%; background: radial-gradient(22% 18% at 50% 50%, rgba(255, 255, 255, .44), rgba(255, 255, 255, 0) 70%);
+  transform: translate3d(calc((var(--gx, 50%) - 50%) / 2), calc((var(--gy, 34%) - 50%) / 2), 0); will-change: transform;
+}
+.pstage__gloss::after { background: radial-gradient(19% 15% at 50% 50%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 70%); }
+/* small words arrive by fading and rising only: at their size a blur cannot be seen, and one on every letter is costly */
+.land__item .sx-l, .land__pr .sx-l { filter: none !important; }
+/* rows that rise into place keep their own layer from the start; made at the first frame of the entrance instead, it
+   meant every card in the row was drawn again just as the screen arrived */
+.has-pager .scr [data-in] { will-change: opacity, transform; }
+
+/* ==================================================================== phones and tablets: an ordinary page */
+/* every section is as tall as what it holds, so nothing depends on how much of the window a browser's own bars leave
+   (Safari, Chrome, Samsung and the browsers inside Instagram and WhatsApp all differ), and the page scrolls freely.
+   html.pager-touch is set by pager.js wherever there is no mouse. */
+html.pager-touch, html.pager-touch.snap-off { scroll-snap-type: none; }
+html.pager-touch [data-screen] { scroll-snap-align: none; }
+.pager-touch main .scr:not(.land, .adstage, .adpic, .sigc) { min-height: 0; align-content: start; padding-block: clamp(52px, 13vw, 84px); }
+.pager-touch main .scr[data-screen="0"]:not(.land, .adstage, .adpic, .sigc) { padding-top: calc(var(--hdr-space) + 18px); }
+.pager-touch .folio { display: none; }
+.pager-touch .scr [data-in], .pager-touch .scr:not(.was-here) [data-in] { opacity: 1; transform: none; transition: none; will-change: auto; }
+
+/* the bar at the top: once the page moves it is a plain sheet of paper with one fine line, and nothing shows behind it */
+.pager-touch .hdr__veil, .pager-touch .hdr.is-dark .hdr__veil {
+  height: var(--hdr-space); background: var(--paper); border-bottom: 1px solid #dcd8d1; -webkit-mask-image: none; mask-image: none; transition: opacity 220ms ease;
+}
+.pager-touch.is-scrolled .hdr, .pager-touch.is-scrolled .hdr.is-dark { --ink: #0b0b0b; --ink-2: #3f3c38; --ink-3: #6b6761; --line: #dcd8d1; --line-2: #c3bdb4; color: #0b0b0b; }
+.pager-touch.is-scrolled .hdr.is-dark .hdr__icon .count { background: #0b0b0b; color: var(--paper); }
+
+/* the landing measures everything from its own height, not the window's */
+@media (max-width: 767.98px), (max-aspect-ratio: 4/5) {
+  .pager-touch .land { container: land / size; min-height: 540px; }
+  .pager-touch .land__names .land__name { top: 22%; font-size: min(14cqh, calc(108cqw / var(--wlen, 6)), calc(24cqh / (var(--lines, 1) * .82))); }
+  .pager-touch .land__bottle { top: 51%; height: min(45cqh, 460px); }
+  .pager-touch .land__copy { top: calc(51% + min(22.5cqh, 230px) + 16px); }
+  .pager-touch .land__get--corner { bottom: 22px; }
+  .pager-touch .land__buy { bottom: 34px; }
+  .pager-touch .land__desc { display: block; }
+}
+@container land (max-height: 640px) { .pager-touch .land__desc { display: none; } }
+
+/* Our House: the same card, still. The section is as tall as the card, and the card keeps one shape on every phone,
+   so the name, the bottle and the link always stand in the same places */
+.pager-touch .sigc { height: auto; min-height: 0; padding: 34px 14px; }
+.pager-touch .sigc__card { position: relative; inset: auto; width: 100%; max-width: 560px; margin-inline: auto; aspect-ratio: 100 / 138; clip-path: none; transition: none; }
+.pager-touch .sigc__card :is(.sigc__bottle, .sigc__pill, .sigc__text), .pager-touch .sigc:not(.was-here) :is(.sigc__bottle, .sigc__pill, .sigc__text) { opacity: 1; transform: none; transition: none; }
+/* OUR high on the left, the bottle in the middle touching both words, HOUSE under it, then the line and the link */
+.pager-touch .sigc .sigc__bottle, .pager-touch .sigc:not(.was-here) .sigc__bottle { inset-inline-start: 50%; margin-inline-start: 0; top: 39cqh; height: 40cqh; translate: -50% -50%; }
+[dir="rtl"].pager-touch .sigc .sigc__bottle, [dir="rtl"].pager-touch .sigc:not(.was-here) .sigc__bottle { translate: 50% -50%; }
+.pager-touch .sigc__w { font-size: min(15.5cqh, calc(86cqw / (var(--cw) * max(var(--l1, 3), var(--l2, 5))))); }
+.pager-touch .sigc__w--a { inset-inline-start: 7cqw; top: 8cqh; }
+.pager-touch .sigc__w--b { inset-inline: auto 7cqw; top: auto; bottom: 32cqh; }
+.pager-touch .sigc__text { inset-inline: 7cqw; width: auto; max-width: none; bottom: 19.5cqh; font-size: clamp(13px, 3.9cqw, 18px); line-height: 1.4; }
+.pager-touch .sigc__pill { inset-inline: 7cqw auto; top: auto; bottom: 5.5cqh; gap: 10px; padding: 6px 20px 6px 6px; background: #fff; }
+.pager-touch .sigc__pill::before { -webkit-backdrop-filter: none; backdrop-filter: none; filter: none !important; }
+.pager-touch .sigc__thumb { width: 40px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.pager-touch :is(.sigc__pt b, .sigc__pt i) { font-size: 12px; }
+.pager-touch .sigc .sigc__photo, .pager-touch .sigc:not(.was-here) .sigc__photo { scale: 1; transition: none; }
+.pager-touch .sigc__float { animation: none; will-change: auto; }
+.pager-touch .sigc__gloss, .pager-touch :is(.sigc__foot, .sigc__down) { display: none; }
+html.pager-touch .sigc__w.split .ch.ch.ch { opacity: 1; filter: none; transform: none; transition: none; }
+
+/* the heart beside Add to bag, saved: the square fills and the heart with it */
+.wishbtn { transition: background-color 260ms ease, color 260ms ease; }
+.wishbtn[aria-pressed="true"] { --heart-fill: currentColor; background: var(--ink); color: var(--paper); border-color: var(--ink); }
+[data-wish].is-pop .i { animation: wish-pop 420ms var(--ease-out); }
+@keyframes wish-pop { 40% { transform: scale(1.28); } }
+
+/* scrolled past the buttons on a phone: Add to bag and WhatsApp stand side by side, the same height, on the same line */
+.buybar {
+  --waw: 118px; inset-inline: var(--edge) calc(var(--edge) + var(--waw) + 10px); bottom: max(var(--edge), env(safe-area-inset-bottom));
+  padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; transform: translateY(calc(100% + 40px)); box-shadow: 0 18px 40px -22px rgba(0, 0, 0, .55);
+}
+.buybar__in { max-width: none; gap: 0; background: var(--paper); border: 1.5px solid #0b0b0b; height: 56px; }
+.buybar__info { display: none; padding-inline: 18px; }
+.buybar .btn { flex: 1; min-width: 0; height: 100%; min-height: 0; padding: 0 12px; border: 0; gap: 0 12px; flex-wrap: wrap; align-content: center; white-space: nowrap; }
+/* the price gives way where the words need the room: it wraps to a second line that is never shown */
+.buybar .btn > span { height: 53px; line-height: 53px; }
+.buybar .btn { align-content: flex-start; overflow: hidden; }
+.buybar__p { opacity: .74; }
+@media (min-width: 620px) { .buybar__info { display: block; flex: 1; } .buybar .btn { flex: none; padding-inline: 34px; } .buybar__p { display: none; } }
+.has-buybar .wafloat, .has-pager.on-first.has-buybar .wafloat { transform: none; opacity: 1; pointer-events: auto; }
+.wafloat.is-order { width: 118px; padding-inline: 8px; gap: 8px; justify-content: center; color: #0b0b0b; border-color: #25d366; }
+.wafloat.is-order::before { clip-path: circle(150% at var(--wa-cx) 50%); }
+.wafloat.is-order::after { inset: -1.5px; opacity: 0; }
+.wafloat.is-order .wafloat__label { max-width: 90px; opacity: 1; letter-spacing: .08em; transition: max-width 560ms var(--ease-out), opacity 420ms ease 140ms; }
+html[lang="fr"] .wafloat.is-order .wafloat__label { font-size: 9.5px; letter-spacing: .03em; }
+.wafloat.is-order .wafloat__icon .i { width: 22px; height: 22px; }
+
+/* plain paper behind the rows and forms (the drawing grid was background art too) */
+.pat-grid::after { display: none; }
+/* names not yet set as letters wait unseen */
+.js .land__name:not(.is-set) { visibility: hidden; }
+/* phones: sizes that came from the window's height come from the width instead, and nothing waits for the scroll to show */
+.pager-touch .shelf .card__visual { max-height: none; }
+.pager-touch .contact2__frame { height: auto; aspect-ratio: 5 / 4; max-height: 460px; }
+.pager-touch :is(.sec__text, .ad__text, .sec__head .btn, .ad__copy .btn, .since__body .btn, .since__body .values, .about__fact p, .about__anatomy, .visit__card, .story__end .story__sig, .story__heroin) { animation: none !important; opacity: 1; filter: none; }
+.pager-touch main .story__hero.scr[data-screen] { min-height: min(100svh, 720px); align-content: center; padding-block: calc(var(--hdr-space) + 20px) 60px; }
+@media (max-width: 639.98px) { .shelf__head { flex-direction: column; align-items: flex-start; } }
+/* the shortest windows: a name on two lines keeps clear of the logo */
+@container land (max-height: 640px) { .pager-touch .land__names .land__name { top: 25%; } .pager-touch .land__bottle { top: 53%; } .pager-touch .land__copy { top: calc(53% + 22.5cqh + 10px); } }
+.wafloat.is-order::before { inset: 0; }
+.has-buybar .toasts { bottom: calc(max(var(--edge), env(safe-area-inset-bottom)) + 68px); }

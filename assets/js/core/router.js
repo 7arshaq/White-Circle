@@ -1,6 +1,7 @@
 /* In-place navigation: pages swap inside the persistent header and footer with a soft
    transition instead of a hard reload, and the browser's back/forward keep working. */
 import { $, $$, cfg, reduceMotion, wait, viewTransition } from './dom.js';
+import { ready } from './warm.js';
 
 const cache = new Map();          // url -> { at, html }
 let controller = null;
@@ -104,6 +105,7 @@ export async function go(url, { pop = false, y = 0, replace = false } = {}) {
   let timer = setTimeout(() => { progress?.classList.remove('is-done'); progress?.classList.add('is-on'); }, 140);
   if (controller) controller.abort();
   controller = new AbortController();
+  const turn = controller;
   let html;
   try {
     html = await load(url);
@@ -116,6 +118,10 @@ export async function go(url, { pop = false, y = 0, replace = false } = {}) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const next = doc.querySelector('main');
   if (!next) { location.href = url; return; }
+  // the page arrives with its first pictures already decoded, so nothing pops in while it moves
+  const fresh = document.importNode(next, true);
+  await ready(fresh);
+  if (turn !== controller) return;   // another page was asked for meanwhile
   let meta = {};
   try { meta = JSON.parse(doc.getElementById('nav-meta')?.content?.textContent || '{}'); } catch { /* keep defaults */ }
 
@@ -135,7 +141,7 @@ export async function go(url, { pop = false, y = 0, replace = false } = {}) {
   const swap = () => {
     beforeSwap();
     const cur = $('main');
-    cur.replaceWith(document.importNode(next, true));
+    cur.replaceWith(fresh);
     document.title = doc.title;
     const desc = doc.querySelector('meta[name="description"]')?.content;
     if (desc) $('meta[name="description"]')?.setAttribute('content', desc);
@@ -144,7 +150,12 @@ export async function go(url, { pop = false, y = 0, replace = false } = {}) {
     if (Array.isArray(meta.langs)) meta.langs.forEach((l) => { const a = $(`[data-lang-link="${l.code}"]`); if (a) a.setAttribute('href', l.url); });
     const hash = new URL(url, location.href).hash;
     const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
-    window.scrollTo({ top: pop ? y : (target ? target.getBoundingClientRect().top + window.scrollY - (target.classList.contains('scr') ? 0 : 80) : 0), behavior: 'instant' });
+    const to = () => window.scrollTo({ top: pop ? y : (target ? target.getBoundingClientRect().top + window.scrollY - (target.classList.contains('scr') && !root.classList.contains('pager-touch') ? 0 : 64) : 0), behavior: 'instant' });
+    // a phone still gliding from the last flick carries on and overrules the jump: holding the page still for a
+    // moment ends the glide, and the place is set again on the next frame
+    root.style.overflow = 'hidden';
+    to();
+    requestAnimationFrame(() => { root.style.overflow = ''; to(); });
     onSwap($('main'), { pop });
     if (heroId) {
       const dest = [...document.querySelectorAll('main [data-vt-photo]')].find((e) => e.dataset.vtPhoto === heroId && seen(e));
