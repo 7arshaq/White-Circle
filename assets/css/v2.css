@@ -1,0 +1,1380 @@
+/* =====================================================================================================================
+   White Circle — UI V2: "the house's brandbook".
+   Every page is a stack of screens, each one a page of a printed brandbook: stone-grey paper with a fine grain and a
+   soft fall of window light, ink type, the occasional black spread. Pages carry a folio along their foot (the house,
+   the page's subject, the page number); some lie on a fine drawing grid; dotted construction circles and faint
+   engraved botanicals (Damask rose, jasmine, frankincense, saffron) sit behind the work. Black and white throughout.
+   This file is loaded after site.css and pages.css and re-dresses the shared parts; UI V1 is kept whole in UI - V1/.
+   ===================================================================================================================== */
+
+:root {
+  --paper: #ebe9e4;
+  --paper-2: #e2dfd9;
+  --well: #f4f3f0;
+  --ink: #0d0d0d;
+  --ink-2: #3b3936;
+  --ink-3: #6e6a64;
+  --line: rgba(13, 13, 13, .14);
+  --line-2: rgba(13, 13, 13, .24);
+  --hair: #0d0d0d;
+  --night: #0d0d0d;
+  --night-2: #161616;
+  --on-night: #ece8e0;
+  --on-night-2: rgba(236, 232, 224, .74);
+  --on-night-3: rgba(236, 232, 224, .52);
+  --night-line: rgba(236, 232, 224, .2);
+  --sk-bg: var(--paper);
+  --grain: url('../v2/grain.webp');
+  --fold: clamp(18px, 2.2vw, 30px);
+}
+html, body { background: var(--paper); }
+
+/* ------------------------------------------------------------------ grain: always on, over everything but the cursor */
+.grain {
+  position: fixed; inset: -50%; z-index: 290; pointer-events: none;
+  background: var(--grain) repeat; background-size: 280px 280px;
+  mix-blend-mode: overlay; opacity: .62;
+}
+@media print { .grain { display: none; } }
+
+/* ------------------------------------------------------------------ screens */
+/* A screen fills the window. Its content is centred on it; its folio sits along the foot. */
+.scr {
+  position: relative; isolation: isolate; min-height: 100vh; min-height: 100svh;
+  display: grid; align-content: center;
+  padding-block: calc(var(--hdr-space) + clamp(16px, 3vh, 36px)) calc(var(--fold) + 52px);
+  overflow: clip;
+}
+/* window light: a soft brighter fall from the top corner and a slow shadow toward the other */
+.scr::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, .42) 0%, rgba(255, 255, 255, 0) 38%),
+    linear-gradient(300deg, rgba(0, 0, 0, .085) 0%, rgba(0, 0, 0, 0) 46%);
+}
+.scr--dark { --ink: var(--on-night); --ink-2: var(--on-night-2); --ink-3: var(--on-night-3); --line: var(--night-line); --line-2: rgba(236, 232, 224, .32); --hair: var(--on-night); --sk-bg: var(--night); background: var(--night); color: var(--on-night); }
+.scr--dark::before { background: radial-gradient(110% 80% at 85% 8%, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0) 55%), radial-gradient(90% 70% at 10% 100%, rgba(255, 255, 255, .03), rgba(255, 255, 255, 0) 60%); }
+/* on black the paper grain shows as faint light specks */
+.scr--dark::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--grain) repeat; background-size: 280px 280px; mix-blend-mode: screen; opacity: .045; }
+.scr--deep { background: var(--paper-2); --sk-bg: var(--paper-2); }
+
+/* the folio: the house, the subject, the page */
+.folio {
+  position: absolute; inset-inline: max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter))); bottom: var(--fold); z-index: 3;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 16px;
+  font-family: var(--f-display); font-size: 15px; line-height: 1; color: var(--ink-2); pointer-events: none;
+}
+.folio > :nth-child(2) { text-align: center; }
+.folio > :last-child { justify-self: end; margin-inline-end: 84px; font-family: var(--f-body); font-size: 11px; font-weight: 500; letter-spacing: .18em; }
+@media (max-width: 639.98px) { .folio > :nth-child(2) { display: none; } .folio { grid-template-columns: 1fr auto; } }
+
+/* corner labels at the top of a page, like a brandbook spread */
+.spread__lab { font-family: var(--f-display); font-size: 16px; color: var(--ink-2); }
+
+/* ------------------------------------------------------------------ patterns */
+/* a fine drawing grid, fading out toward the edges */
+.pat-grid::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px; background-position: center center;
+  -webkit-mask-image: radial-gradient(120% 100% at 50% 50%, #000 40%, transparent 92%); mask-image: radial-gradient(120% 100% at 50% 50%, #000 40%, transparent 92%);
+  opacity: .55;
+}
+/* dotted construction circles */
+.circles { position: absolute; z-index: -1; pointer-events: none; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 6; stroke-linecap: round; opacity: .38; }
+.circles circle { vector-effect: non-scaling-stroke; }
+.rule-dash { border: 0; border-top: 1px dashed var(--line-2); margin: 0; }
+
+/* engraved botanicals, faint, behind the work */
+.sk { position: absolute; z-index: -1; pointer-events: none; color: var(--ink); stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: .17; overflow: visible; }
+.sk use { vector-effect: non-scaling-stroke; }
+.sk path { vector-effect: non-scaling-stroke; }
+.scr--dark .sk { opacity: .13; }
+
+/* ------------------------------------------------------------------ header (UI V2) */
+/* the house mark and name at the start, the links at the centre with a dot under the page you are on, and the heart,
+   the bag and the language at the end. The links are set in the display serif. */
+.hdr .logo__mark { height: 30px; }
+.hdr .logo__word { height: 17px; }
+@media (min-width: 1024px) { .hdr .logo__mark { height: 34px; } .hdr .logo__word { height: 19px; } }
+.nav__link { font-family: var(--f-display); font-size: 17px; font-weight: 400; letter-spacing: .005em; }
+.nav__list { gap: clamp(18px, 2.4vw, 40px); }
+.nav__link::after { display: none; }
+.nav__link.is-current::before, .nav__link:hover::before {
+  content: ""; position: absolute; left: 50%; bottom: -9px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor;
+}
+.nav__link:hover:not(.is-current)::before { opacity: .45; }
+.nav__link { position: relative; }
+html:is([lang="ar"], [lang="ur"], [lang="hi"]) .nav__link { font-family: var(--f-body); font-size: 15px; }
+.mega__search { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 0; margin-bottom: 18px; border-bottom: 1px dashed var(--line-2); color: var(--ink-2); font-family: var(--f-display); font-size: 1.35rem; text-align: start; }
+.mega__search .i { width: 20px; height: 20px; }
+.mega__search:hover { color: var(--ink); }
+
+/* ------------------------------------------------------------------ WhatsApp: from the second screen on */
+.has-pager.on-first .wafloat { opacity: 0; transform: translateY(16px) scale(.94); pointer-events: none; }
+.wafloat { transition: opacity 520ms ease, transform 620ms var(--ease-out), gap 560ms var(--ease-out), padding 560ms var(--ease-out), color 380ms ease 80ms, border-color 450ms ease, background-color 450ms ease; }
+
+/* the page itself: screens, no scrollbar on a computer (the folio counts the pages) */
+html.pager-fine { scrollbar-width: none; }
+html.pager-fine::-webkit-scrollbar { display: none; }
+html.pager-touch { scroll-snap-type: y mandatory; }
+html.pager-touch [data-screen] { scroll-snap-align: start; }
+
+/* entrance: things marked [data-in] rise into place when their screen arrives */
+.has-pager [data-in] { opacity: 0; transform: translateY(26px); transition: opacity 900ms ease, transform 1200ms var(--ease-out); transition-delay: calc(var(--in, 0) * 90ms + 180ms); }
+.has-pager .was-here [data-in] { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .has-pager [data-in] { opacity: 1; transform: none; transition: none; } }
+
+/* ------------------------------------------------------------------ the landing */
+/* After the brandbook's cover: the perfume's name across the page in large faint capitals with the house mark over
+   its first letters; the bottle itself standing over the name at a lean, with a soft shadow on the paper; the price
+   and the Get now button under it; the line about it in the bottom corner; two small arrows at the page's edges. */
+.land { display: block; height: 100vh; height: 100svh; min-height: 600px; padding: 0; --dir: 1; }
+.land__names { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.land__name {
+  position: absolute; left: 50%; top: 50%; translate: -50% -46%; margin: 0; white-space: nowrap;
+  font-family: var(--f-display); font-weight: 400; text-transform: uppercase; letter-spacing: .015em; line-height: .8;
+  font-size: min(30vh, calc(128vw / var(--len, 6)), 23rem); color: rgba(13, 13, 13, .13);
+}
+html:is([lang="ar"], [lang="ur"]) .land__name { line-height: 1.2; letter-spacing: 0; }
+.land__name.is-active .sx-l { opacity: 1; filter: blur(0); transform: none; transition: opacity 900ms ease calc(200ms + var(--r, 0) * 560ms), filter 1000ms ease calc(200ms + var(--r, 0) * 560ms), transform 1300ms var(--ease-out) calc(200ms + var(--r, 0) * 560ms); }
+.land__name.is-leaving .sx-l { opacity: 0; filter: blur(8px); transform: translateY(-.12em); transition: opacity 520ms ease calc(var(--r, 0) * 260ms), filter 520ms ease calc(var(--r, 0) * 260ms), transform 800ms var(--ease-out) calc(var(--r, 0) * 260ms); }
+.land__emblem { position: absolute; left: var(--em-x, 30%); top: var(--em-y, 30%); width: clamp(30px, 3.2vw, 54px); height: auto; translate: 0 -135%; fill: rgba(13, 13, 13, .2); transition: left 900ms var(--ease-out), top 900ms var(--ease-out); }
+
+.land__stage { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.land__bottle {
+  position: absolute; left: 50%; top: 45%; height: min(56vh, 620px);
+  translate: calc(-50% + 9vw * var(--dir)) -44%; rotate: calc(var(--tilt, -12deg) + 9deg * var(--dir)); scale: .9; opacity: 0;
+  transition: opacity 500ms ease, rotate 0s linear 900ms, scale 0s linear 900ms, translate 0s linear 900ms;
+  pointer-events: none; will-change: transform, opacity;
+}
+.land__bottle .land__img { display: block; height: 100%; width: auto; max-width: none; filter: drop-shadow(0 34px 30px rgba(0, 0, 0, .26)) drop-shadow(0 8px 10px rgba(0, 0, 0, .12)); user-select: none; -webkit-user-drag: none; }
+.land__bottle.is-active {
+  opacity: 1; translate: -50% -50%; rotate: var(--tilt, -12deg); scale: 1; pointer-events: auto;
+  transition: opacity 900ms ease 180ms, rotate 1500ms var(--ease-glide) 120ms, scale 1500ms var(--ease-glide) 120ms, translate 1500ms var(--ease-glide) 120ms;
+}
+.land__bottle.is-leaving {
+  opacity: 0; rotate: calc(var(--tilt, -12deg) - 12deg * var(--dir)); scale: .94; translate: calc(-50% - 9vw * var(--dir)) -54%;
+  transition: opacity 700ms ease, rotate 1000ms var(--ease-glide), scale 1000ms var(--ease-glide), translate 1000ms var(--ease-glide);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .land__bottle.is-active .land__img { animation: land-float 7s ease-in-out 1.6s infinite alternate; }
+}
+@keyframes land-float { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(-12px) rotate(.8deg); } }
+
+.land__buy { position: absolute; left: 50%; top: calc(45% + min(28vh, 310px) + 8px); translate: -50% 0; z-index: 3; display: grid; justify-items: center; gap: clamp(14px, 2vh, 22px); }
+.land__price { display: grid; margin: 0; font-family: var(--f-display); font-size: clamp(1.2rem, 1rem + .5vw, 1.55rem); line-height: 1.2; text-align: center; }
+.land__pr { grid-area: 1 / 1; visibility: hidden; transition: visibility 0s linear 900ms; }
+.land__pr.is-active, .land__pr.is-leaving { visibility: visible; transition: visibility 0s; }
+.land__pr.is-active .sx-l { opacity: 1; filter: blur(0); transform: none; transition: opacity 700ms ease calc(520ms + var(--r, 0) * 300ms), filter 800ms ease calc(520ms + var(--r, 0) * 300ms), transform 1000ms var(--ease-out) calc(520ms + var(--r, 0) * 300ms); }
+.land__pr.is-leaving .sx-l { opacity: 0; filter: blur(4px); transform: translateY(-.35em); transition: opacity 360ms ease, filter 360ms ease, transform 600ms var(--ease-out); }
+.land__get {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 210px; height: 54px; padding: 0 44px;
+  border: 1.5px solid var(--ink); font-family: var(--f-display); font-size: 1.3rem; letter-spacing: .01em; color: var(--ink);
+  overflow: hidden; isolation: isolate; transition: color 420ms ease;
+}
+.land__get::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: scaleY(0); transform-origin: bottom; transition: transform 560ms var(--ease-curtain); }
+@media (hover: hover) and (pointer: fine) { .land__get:hover { color: var(--paper); } .land__get:hover::before { transform: none; } }
+.land__get:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
+
+.land__copy { position: absolute; inset-inline-start: max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter))); bottom: calc(var(--fold) + 12px); z-index: 3; display: grid; width: min(330px, 26vw); }
+.land__item { grid-area: 1 / 1; display: grid; gap: 10px; visibility: hidden; transition: visibility 0s linear 900ms; }
+.land__item.is-active, .land__item.is-leaving { visibility: visible; transition: visibility 0s; }
+.land__meta { margin: 0; font-size: 10.5px; font-weight: 500; letter-spacing: var(--track-l); text-transform: uppercase; color: var(--ink-3); }
+.land__desc { margin: 0; font-family: var(--f-display); font-size: 1.05rem; line-height: 1.5; color: var(--ink-2); }
+.land__item.is-active .sx-l { opacity: 1; filter: blur(0); transform: none; transition: opacity 700ms ease calc(420ms + var(--w, 0) * 26ms + var(--r, 0) * 260ms), filter 800ms ease calc(420ms + var(--w, 0) * 26ms + var(--r, 0) * 260ms), transform 1000ms var(--ease-out) calc(420ms + var(--w, 0) * 26ms + var(--r, 0) * 260ms); }
+.land__item.is-leaving .sx-l { opacity: 0; filter: blur(4px); transform: translateY(-.3em); transition: opacity 340ms ease, filter 340ms ease, transform 600ms var(--ease-out); }
+
+.land__arrow { position: absolute; top: 50%; z-index: 4; display: grid; place-items: center; width: 44px; height: 44px; translate: 0 -50%; color: var(--ink-3); transition: color 300ms ease, translate 420ms var(--ease-out); }
+.land__arrow svg { width: 11px; height: 15px; fill: currentColor; }
+.land__arrow--prev { inset-inline-start: max(calc(var(--gutter) - 14px), 4px); }
+.land__arrow--next { inset-inline-end: max(calc(var(--gutter) - 14px), 4px); }
+[dir="rtl"] .land__arrow svg { transform: scaleX(-1); }
+@media (hover: hover) and (pointer: fine) {
+  .land__arrow:hover { color: var(--ink); }
+  .land__arrow--prev:hover { translate: -4px -50%; }
+  .land__arrow--next:hover { translate: 4px -50%; }
+  [dir="rtl"] .land__arrow--prev:hover { translate: 4px -50%; }
+  [dir="rtl"] .land__arrow--next:hover { translate: -4px -50%; }
+}
+.land__sk { width: min(36vw, 520px); height: auto; aspect-ratio: 1; inset-inline-end: -5vw; bottom: -14vh; opacity: .15; }
+.land--empty .land__buy { top: 62%; }
+
+/* phones and tall screens: the name higher, the bottle smaller, the line left to the perfume's page */
+@media (max-width: 767.98px), (max-aspect-ratio: 4/5) {
+  .land__name { top: 40%; font-size: min(22vh, calc(118vw / var(--len, 6))); }
+  .land__bottle { top: 42%; height: min(46vh, 470px); }
+  .land__buy { top: calc(42% + min(23vh, 235px) + 10px); }
+  .land__copy { display: none; }
+  .land__sk { width: 70vw; inset-inline-end: -26vw; bottom: -8vh; }
+}
+
+/* ------------------------------------------------------------------ shelves: a screen of perfumes */
+/* The heading spread across the top (a large serif title, its line, "View all"), a dashed rule, then the row of
+   prints. Alternate shelves lie on the drawing grid or on the deeper paper; a botanical grows faintly behind. */
+.shelf { align-content: center; gap: clamp(14px, 2.4vh, 26px); }
+.shelf__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; flex-wrap: wrap; }
+.shelf__title { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(2.8rem, 1.4rem + 4.4vw, 6rem); line-height: .92; letter-spacing: -.005em; }
+.shelf__text { max-width: 44ch; margin: 12px 0 0; font-family: var(--f-display); font-size: clamp(1.05rem, .95rem + .3vw, 1.3rem); line-height: 1.45; color: var(--ink-2); }
+.shelf__rule { display: block; width: auto; margin-inline: max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter))); }
+.shelf__sk { width: min(42vw, 620px); aspect-ratio: 1; inset-inline-end: -8vw; top: -6vh; opacity: .14; }
+.shelf .rail { margin-top: 4px; }
+.shelf .rail__track { padding-block: 6px 4px; }
+.shelf .card__visual { max-height: min(46vh, 460px); }
+@media (max-height: 760px) and (min-width: 1024px) { .shelf .card__visual { max-height: 40vh; } .shelf__title { font-size: clamp(2.4rem, 1.2rem + 3.6vw, 4.6rem); } }
+
+/* prints in V2: a finer frame, the paper mat lighter, the caption in the serif */
+.niche { border-width: 1px; }
+.card__name { font-family: var(--f-display); }
+
+/* ------------------------------------------------------------------ the spread (an advert in black) */
+.spread { align-content: stretch; padding-bottom: calc(var(--fold) + 56px); }
+.spread__in { display: grid; gap: 40px; min-height: 100%; }
+@media (min-width: 900px) { .spread__in { grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr); gap: clamp(32px, 5vw, 90px); } }
+.spread__page { position: relative; display: grid; align-content: start; gap: 22px; min-width: 0; }
+.spread__page--a { align-content: space-between; }
+.spread__lab { margin: 0; }
+.spread__lab--end { text-align: end; }
+.spread__title { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(3rem, 1.4rem + 5vw, 6.6rem); line-height: .98; letter-spacing: -.01em; color: var(--on-night); max-width: 9ch; text-wrap: balance; }
+.spread__text { max-width: 36ch; margin: 0; font-family: var(--f-display); font-size: clamp(1.05rem, .95rem + .35vw, 1.35rem); line-height: 1.55; color: var(--on-night-2); }
+.spread__go { justify-self: start; color: var(--on-night); border-color: var(--on-night); }
+.spread__go::before { background: var(--on-night); }
+@media (hover: hover) and (pointer: fine) { .spread__go:hover { color: var(--night); } }
+.spread__mini { display: inline-flex; align-items: flex-end; gap: 14px; justify-self: start; font-family: var(--f-display); font-size: 1rem; color: var(--on-night-2); }
+.spread__mini img { width: 64px; height: auto; rotate: -8deg; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .5)); }
+.spread__fold { display: none; }
+@media (min-width: 900px) { .spread__fold { display: block; border-inline-start: 1px dashed var(--night-line); } }
+.spread__stage { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 1.6vw, 26px); min-height: min(60vh, 560px); }
+.spread__circles { width: min(32vw, 440px); aspect-ratio: 1; left: 50%; top: 52%; translate: -50% -50%; stroke: var(--on-night); opacity: .3; }
+.spread__bottle { position: relative; display: block; height: min(52vh, 500px); rotate: var(--tilt); transition: rotate 900ms var(--ease-out), translate 900ms var(--ease-out); }
+.spread__bottle img { height: 100%; width: auto; max-width: none; filter: drop-shadow(0 30px 30px rgba(0, 0, 0, .55)); }
+.spread__stage--2 .spread__bottle, .spread__stage--3 .spread__bottle { height: min(44vh, 420px); }
+.spread__stage--3 .spread__bottle:nth-child(3) { height: min(52vh, 500px); }
+.spread__bottle .niche { height: 100%; aspect-ratio: 4 / 5; }
+@media (hover: hover) and (pointer: fine) { .spread__bottle:hover { rotate: 0deg; translate: 0 -10px; } }
+.spread__sk { width: min(46vw, 700px); aspect-ratio: 1; inset-inline-start: -10vw; bottom: -20vh; }
+
+/* ------------------------------------------------------------------ brands: the index page */
+.brands2__in { display: grid; gap: 24px; }
+@media (min-width: 1024px) { .brands2__in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; column-gap: clamp(40px, 6vw, 120px); } .brands2__all { grid-column: 1; } }
+.brands2__title { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(3rem, 1.4rem + 5vw, 7rem); line-height: .92; letter-spacing: -.01em; }
+.brands2__list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; border: 0; }
+@media (min-width: 1024px) { .brands2__list { grid-row: 1 / span 2; grid-column: 2; padding-top: 10px; } }
+.brands2__row { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 14px; padding: 10px 0; border: 0; border-bottom: 1px dashed var(--line-2); }
+.brands2__row .bindex__name { font-family: var(--f-display); font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.5rem); line-height: 1.05; text-transform: none; }
+.brands2__dash { font-family: var(--f-display); font-size: 1.4rem; color: var(--ink-3); }
+.brands2__row .bindex__n { font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.brands2__row { transition: padding 420ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .brands2__row:hover { padding-inline-start: 12px; } }
+.brands2__peek { width: clamp(120px, 11vw, 180px); }
+.brands2__peek img { width: 100%; height: auto; filter: drop-shadow(0 24px 24px rgba(0, 0, 0, .28)); }
+.brands2__all { justify-self: start; }
+.brands2__sk { width: min(52vw, 760px); aspect-ratio: 1; inset-inline-end: -12vw; bottom: -26vh; opacity: .16; }
+.brands2__sk2 { width: min(26vw, 360px); aspect-ratio: 1; inset-inline-start: -6vw; bottom: -8vh; opacity: .12; }
+
+/* ------------------------------------------------------------------ Since 1986: proportions and structures */
+.since2__in { display: grid; gap: 40px; align-items: center; }
+@media (min-width: 1024px) { .since2__in { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 120px); } }
+.since2__copy { display: grid; gap: 22px; justify-items: start; max-width: 560px; }
+.since2__title { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(3rem, 1.4rem + 5vw, 6.6rem); line-height: .92; letter-spacing: -.01em; }
+.since2__copy .rule-dash { width: 100%; }
+.since2__text { margin: 0; font-family: var(--f-display); font-size: clamp(1.1rem, 1rem + .35vw, 1.4rem); line-height: 1.55; color: var(--ink-2); }
+.since2__values { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-family: var(--f-display); font-size: 1.1rem; color: var(--ink-2); }
+.since2__art { position: relative; display: grid; place-items: center; aspect-ratio: 1; width: min(100%, 64vh); justify-self: center; }
+.since2__circles { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .42; }
+.since2__year { position: relative; font-family: var(--f-display); font-size: clamp(6rem, 2rem + 13vw, 15rem); line-height: .8; letter-spacing: -.02em; color: var(--ink); }
+.since2__mark { position: absolute; width: 13%; height: auto; left: 50%; top: 12%; translate: -50% 0; fill: rgba(13, 13, 13, .22); }
+.since2__sk { width: min(50vw, 740px); aspect-ratio: 1; inset-inline-start: -14vw; bottom: -24vh; opacity: .12; }
+
+/* ------------------------------------------------------------------ contact: the spread with the map */
+.contact2__in { display: grid; gap: 36px; align-items: stretch; }
+@media (min-width: 1024px) { .contact2__in { grid-template-columns: minmax(0, 5fr) 1px minmax(0, 6fr); gap: clamp(32px, 5vw, 90px); } .contact2--nomap .contact2__in { grid-template-columns: minmax(0, 640px); } }
+.contact2__page { display: grid; align-content: center; gap: 18px; min-width: 0; }
+.contact2__title { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(3rem, 1.4rem + 5vw, 6.6rem); line-height: .92; letter-spacing: -.01em; }
+.contact2__text { margin: 0; max-width: 40ch; font-family: var(--f-display); font-size: clamp(1.05rem, .95rem + .3vw, 1.3rem); line-height: 1.5; color: var(--ink-2); }
+.contact2__ways { display: grid; margin: 6px 0 0; padding: 0; list-style: none; border-top: 1px dashed var(--line-2); }
+.cway { display: grid; grid-template-columns: minmax(120px, auto) 1fr auto; align-items: center; gap: 18px; padding: 14px 0; border-bottom: 1px dashed var(--line-2); transition: padding 420ms var(--ease-out); }
+.cway__t { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.cway__t .i { width: 18px; height: 18px; color: var(--ink); }
+.cway__v { font-family: var(--f-display); font-size: clamp(1.15rem, 1rem + .4vw, 1.45rem); }
+.cway__go { width: 20px; height: 20px; transition: translate 420ms var(--ease-out); }
+[dir="rtl"] .cway__go { scale: -1 1; }
+@media (hover: hover) and (pointer: fine) { .cway:hover { padding-inline-start: 10px; } .cway:hover .cway__go { translate: 4px 0; } [dir="rtl"] .cway:hover .cway__go { translate: -4px 0; } }
+.contact2__stores { position: static; width: auto; padding: 0; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; display: grid; gap: 10px; margin-top: 6px; }
+.contact2__store { margin: 0; font-family: var(--f-display); font-size: 1.35rem; }
+.contact2__addr, .contact2__hours { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.contact2__stores .visit__panels .link-arrow { margin-top: 6px; }
+.contact2__fold { display: none; }
+@media (min-width: 1024px) { .contact2__fold { display: block; border-inline-start: 1px dashed var(--line-2); } }
+.contact2__mapwrap { position: relative; display: grid; align-content: center; min-height: 0; }
+.contact2__frame { position: relative; height: min(64vh, 640px); border: 1px solid var(--ink); padding: 10px; background: var(--well); }
+.contact2__frame .visit__map { height: 100%; filter: grayscale(1) contrast(1.02); }
+.contact2__circles { width: 46%; aspect-ratio: 1; right: -9%; top: -14%; opacity: .45; z-index: 2; }
+[dir="rtl"] .contact2__circles { right: auto; left: -9%; }
+.contact2__sk { width: min(40vw, 560px); aspect-ratio: 1; inset-inline-start: -8vw; bottom: -22vh; opacity: .12; }
+
+/* ------------------------------------------------------------------ footer: the type specimen page */
+.ftr { margin-top: 0; overflow: clip; view-timeline-name: none; }
+.ftr.scr { align-content: center; padding-bottom: 28px; }
+.ftr2 { display: grid; gap: 48px; }
+@media (min-width: 1100px) { .ftr2 { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(48px, 6vw, 120px); } }
+.ftr2__h { margin: 0 0 22px; font-family: var(--f-display); font-size: clamp(3.4rem, 1.6rem + 5.4vw, 7.6rem); line-height: .92; letter-spacing: -.01em; color: var(--on-night); }
+.ftr2__h--side { font-size: clamp(2.8rem, 1.4rem + 3.6vw, 5.4rem); }
+.ftr2 .rule-dash { border-top-color: var(--night-line); }
+.ftr2__row { display: grid; gap: 28px; padding-block: clamp(24px, 3.4vh, 40px) 0; }
+@media (min-width: 760px) { .ftr2__row { grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr) minmax(0, 1.4fr); gap: clamp(24px, 3vw, 56px); } }
+.ftr2__cell { display: grid; align-content: start; gap: 12px; min-width: 0; }
+.ftr2__lockup { display: inline-flex; align-items: center; gap: 12px; color: var(--on-night); }
+.ftr2__mark { height: 46px; width: auto; fill: currentColor; }
+.ftr2__word { height: 24px; width: auto; aspect-ratio: 865.72 / 100; fill: currentColor; stroke: currentColor; stroke-width: .5px; }
+.ftr2__lab { margin: 0; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; color: var(--on-night-2); }
+.ftr2__visit { margin: 0; font-family: var(--f-display); font-size: clamp(2rem, 1.4rem + 1.6vw, 3rem); line-height: 1; color: var(--on-night); }
+.ftr2__sample { margin: 0; font-family: var(--f-display); font-size: 1.55rem; color: var(--on-night); }
+.ftr2__links { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ftr2__links a { font-size: 13px; color: var(--on-night-2); transition: color 260ms ease; }
+.ftr2__links a:hover, .ftr2__tiers a:hover { color: var(--on-night); }
+.ftr2__para { margin: 0; font-family: var(--f-display); font-size: 1.05rem; line-height: 1.45; color: var(--on-night-2); max-width: 40ch; }
+.ftr2__small { margin: 0; font-size: 12px; line-height: 1.6; letter-spacing: .03em; color: var(--on-night-3); }
+.ftr2__social { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ftr2__social a { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--night-line); border-radius: 50%; color: var(--on-night); transition: background-color 300ms ease, color 300ms ease; }
+.ftr2__social a:hover { background: var(--on-night); color: var(--night); }
+.ftr2__social .i { width: 17px; height: 17px; }
+.ftr2__pay { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 12px; color: var(--on-night-3); }
+.ftr2__side { display: grid; align-content: start; }
+.ftr2__tiers { display: grid; gap: clamp(14px, 2.4vh, 26px); margin: clamp(20px, 3vh, 34px) 0 0; padding: 0; list-style: none; }
+.ftr2__tiers li { display: grid; gap: 4px; justify-items: start; }
+.ftr2__tiers a { font-family: var(--f-display); color: var(--on-night-2); transition: color 260ms ease; }
+.ftr2__tiers span { font-size: 11px; letter-spacing: .08em; color: var(--on-night-3); }
+.ftr2__tiers span::after { content: "pt"; }
+.ftr2__t1 a { font-size: clamp(2.6rem, 1.6rem + 2.6vw, 4.4rem); line-height: 1; color: var(--on-night); }
+.ftr2__t2 a { font-size: clamp(1.9rem, 1.3rem + 1.4vw, 2.7rem); line-height: 1.05; }
+.ftr2__t3 a { font-size: clamp(1.3rem, 1.05rem + .6vw, 1.6rem); }
+.ftr2__t4 { display: block !important; font-size: 13px; color: var(--on-night-3); }
+.ftr2__t4 a { font-family: var(--f-body); font-size: 13px; }
+.ftr2__t4 span { display: block; margin-top: 4px; }
+.ftr2__sk { width: min(48vw, 720px); aspect-ratio: 1; inset-inline-end: -10vw; bottom: -18vh; opacity: .1; }
+.ftr2__base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: clamp(28px, 5vh, 56px); padding-top: 18px; padding-inline-end: 84px; border-top: 1px dashed var(--night-line); font-size: 12px; color: var(--on-night-3); }
+.ftr2__up { display: inline-flex; align-items: center; gap: 8px; color: var(--on-night-2); }
+.ftr2__up svg { width: 16px; height: 16px; }
+.ftr2__up:hover { color: var(--on-night); }
+html:is([lang="ar"], [lang="ur"], [lang="hi"]) :is(.ftr2__h, .ftr2__t1 a, .ftr2__t2 a, .ftr2__visit) { line-height: 1.35; }
+
+/* ------------------------------------------------------------------ pages that read through (shop, checkout, lists) */
+/* Their content starts right under the header and reads on; the next screen (the footer) comes at its end. */
+.shop.scr, .co.scr, .listpage.scr, .prose-page.scr, .order.scr { align-content: start; padding-block: var(--hdr-space) 96px; }
+.shop__head { padding-block: clamp(20px, 3.4vh, 44px) 20px; }
+.shop.scr::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 64px 64px; opacity: .35; -webkit-mask-image: linear-gradient(180deg, #000, transparent 60%); mask-image: linear-gradient(180deg, #000, transparent 60%); }
+.listpage__head { padding-block: clamp(20px, 3.4vh, 44px) 24px; border-bottom: 1px dashed var(--line-2); margin-bottom: 28px; }
+.msgpage.scr { align-content: center; justify-items: center; }
+
+/* ------------------------------------------------------------------ the product page */
+/* The first screen holds the photos and everything needed to buy; the photo never grows taller than the window. */
+.pdp__screen { align-content: start; padding-block: calc(var(--hdr-space) - 6px) calc(var(--fold) + 40px); }
+.pdp__screen .crumbs { padding-block: 8px 14px; }
+.pdp__screen .pdp__top { padding-bottom: 0; }
+@media (min-width: 1024px) {
+  .pdp__screen .gallery { width: min(100%, calc((100svh - var(--hdr-space) - 150px) * .8 + 112px)); justify-self: start; }
+}
+.pdp__sk { width: min(46vw, 640px); aspect-ratio: 1; inset-inline-end: -8vw; bottom: -18vh; opacity: .12; }
+.pdp__name { font-family: var(--f-display); }
+/* the scent chapter keeps the perfume's own colour (the accent), now as a full screen with construction circles */
+.chapter.scr { align-content: center; }
+.chapter__circles { width: min(70vw, 900px); aspect-ratio: 1; inset-inline-end: -12vw; top: 50%; translate: 0 -50%; stroke: currentColor; opacity: .26; }
+.sec--related.scr .sec__head { margin-bottom: 0; }
+
+/* ------------------------------------------------------------------ the message form screen */
+.msgform__in { display: grid; gap: 36px; align-items: center; }
+@media (min-width: 1024px) { .msgform__in { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 120px); } }
+.msgform__copy { display: grid; gap: 20px; justify-items: start; }
+.msgform__title { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(2.8rem, 1.4rem + 4.4vw, 6rem); line-height: .94; }
+.msgform__copy .rule-dash { width: 100%; }
+.msgform__text { margin: 0; max-width: 40ch; font-family: var(--f-display); font-size: clamp(1.05rem, .95rem + .3vw, 1.3rem); line-height: 1.5; color: var(--ink-2); }
+.msgform__form { background: var(--well); border: 1px solid var(--ink); }
+.msgform__form .land__get { justify-self: start; margin-top: 18px; cursor: pointer; }
+.msgform__sk { width: min(36vw, 520px); aspect-ratio: 1; inset-inline-end: -6vw; bottom: -16vh; }
+.contact2__frame { height: min(58vh, 600px); }
+
+/* ------------------------------------------------------------------ Our Story as screens */
+.story__hero.scr { padding-block: calc(var(--hdr-space) + 20px) 110px; }
+.story__ch.scr { align-content: center; padding-block: calc(var(--hdr-space) + 28px) calc(var(--fold) + 60px); }
+.story__ch.scr + .story__ch.scr { border-top: 0; }
+.story__end.scr { align-content: center; justify-items: center; }
+.about__meaning.scr { align-content: center; }
+.about__values.scr { align-content: center; }
+
+/* phones: the advert spread stacks; its bottles stay within the screen */
+@media (max-width: 899.98px) {
+  .spread__stage { min-height: 0; height: 36vh; }
+  .spread__bottle, .spread__stage--2 .spread__bottle, .spread__stage--3 .spread__bottle, .spread__stage--3 .spread__bottle:nth-child(3) { height: 32vh; }
+  .spread__mini, .spread__lab--end { display: none; }
+  .spread__title { font-size: clamp(2.4rem, 1.6rem + 4vw, 3.4rem); }
+  .spread__circles { width: 60vw; }
+  .since2__art { width: min(78vw, 46vh); }
+  .contact2__frame { height: 40vh; }
+}
+
+/* ==================================================================== round 5: space, the lockup, the landing */
+/* more room at the edges and above the header, as in a printed page */
+@media (min-width: 1024px) {
+  :root { --gutter: clamp(40px, 6vw, 120px); --hdr-h: 76px; --hdr-top: clamp(12px, 2.6vh, 30px); }
+}
+
+/* the logo as a lockup: the mark at full height beside the lettering, a fine line of words under it */
+.hdr .logo { height: auto; gap: 14px; align-items: center; }
+.logo__stack { display: grid; justify-items: stretch; gap: 6px; }
+.logo__cap { display: none; }
+@media (min-width: 1024px) {
+  .hdr .logo__mark { height: 52px; }
+  .hdr .logo__word { height: 21px; }
+  .logo__cap { display: block; padding-top: 6px; border-top: 1px solid currentColor; font-size: 9px; font-weight: 500; letter-spacing: .5em; text-transform: uppercase; text-align: center; line-height: 1; margin-inline-end: -.5em; }
+}
+html:is([lang="ar"], [lang="ur"], [lang="hi"]) .logo__cap { letter-spacing: .1em; font-size: 11px; }
+
+/* the language is the globe alone, everywhere */
+.langmenu .langmenu__code { display: none !important; }
+
+/* the pop-up over a print lets a click through to the perfume; only its own buttons and links take clicks */
+.peek { pointer-events: none; }
+.peek :is(a, button, input, label, select) { pointer-events: auto; }
+
+/* the landing, re-set: the name keeps its size and breaks onto lines; price centred under the bottle; Get now in
+   the bottom right corner; the line in the bottom left; both with room around them */
+.land__name {
+  white-space: normal; text-wrap: balance; text-align: center; width: max-content; max-width: 94vw;
+  font-size: min(29vh, calc(124vw / var(--wlen, 6)), 22rem); line-height: .82; translate: -50% -50%;
+}
+.land__names .land__name { top: 50%; }
+.land__bottle { top: 46%; height: min(55vh, 600px); }
+.land__buy { top: calc(46% + min(27.5vh, 300px) + 16px); display: block; }
+.land__price { font-size: clamp(1.25rem, 1rem + .6vw, 1.7rem); }
+.land__get--corner { position: absolute; z-index: 4; inset-inline-end: max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter))); bottom: calc(var(--fold) + clamp(28px, 6vh, 64px)); }
+.land__copy { bottom: calc(var(--fold) + clamp(28px, 6vh, 64px)); width: min(340px, 24vw); }
+.land__desc { font-size: 1.1rem; }
+
+/* the bottle: it leans a little toward the pointer, floats, and a band of light sweeps over the glass */
+.land__tilt { display: block; height: 100%; transform: perspective(1100px) rotateY(calc(var(--mx, 0) * 9deg)) rotateX(calc(var(--my, 0) * -6deg)) translate3d(calc(var(--mx, 0) * 10px), calc(var(--my, 0) * 8px), 0); transform-style: preserve-3d; }
+.land__float { position: relative; display: block; height: 100%; }
+.land__bottle .land__img { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .land__bottle.is-active .land__float { animation: land-float 7s ease-in-out 1.6s infinite alternate; }
+}
+.land__gloss {
+  position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat;
+}
+.land__gloss::before, .land__gloss::after { content: ""; position: absolute; inset: 0; mix-blend-mode: screen; }
+/* the sweep: a narrow diagonal band of light crossing the bottle every few seconds */
+.land__gloss::before {
+  background: linear-gradient(104deg, transparent 38%, rgba(255, 255, 255, .0) 42%, rgba(255, 255, 255, .62) 48%, rgba(255, 255, 255, .18) 52%, transparent 58%);
+  background-size: 260% 100%; background-position: 140% 0; opacity: .95;
+}
+.land__bottle.is-active .land__gloss::before { animation: land-sweep 6.5s cubic-bezier(.45, 0, .2, 1) 1.2s infinite; }
+@keyframes land-sweep { 0% { background-position: 140% 0; } 30%, 100% { background-position: -40% 0; } }
+/* the light that follows the pointer */
+.land__gloss::after { background: radial-gradient(42% 34% at calc(50% + var(--mx, 0) * 42%) calc(34% + var(--my, 0) * 26%), rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 70%); opacity: .9; }
+@media (prefers-reduced-motion: reduce) { .land__gloss::before { animation: none; } .land__tilt { transform: none; } }
+
+/* the arrows: soft-cornered, a little larger, quiet until hovered */
+.land__arrow { width: 52px; height: 52px; color: var(--ink-2); }
+.land__arrow svg { width: 15px; height: 19px; }
+@media (max-width: 767.98px), (max-aspect-ratio: 4/5) {
+  .land__name { top: 40%; font-size: min(17vh, calc(112vw / var(--wlen, 6))); }
+  .land__names .land__name { top: 40%; }
+  .land__bottle { top: 41%; height: min(44vh, 460px); }
+  .land__buy { top: calc(41% + min(22vh, 230px) + 14px); }
+  .land__get--corner { inset-inline-end: 50%; translate: 50% 0; bottom: calc(var(--fold) + 30px); }
+  [dir="rtl"] .land__get--corner { translate: -50% 0; }
+}
+
+/* ------------------------------------------------------------------ the advert spread: words grouped and centred */
+.spread__page--a { grid-template-rows: auto 1fr; align-content: stretch; }
+.spread__copy { align-self: center; display: grid; justify-items: start; gap: clamp(18px, 3vh, 30px); }
+.spread__stage { min-height: min(62vh, 620px); align-items: center; }
+.spread__bottle { height: min(54vh, 540px); }
+.spread__stage--2 .spread__bottle, .spread__stage--3 .spread__bottle { height: min(48vh, 480px); }
+.spread__stage--boxed .spread__bottle { height: auto; width: min(30%, 220px); }
+.spread__stage--boxed .spread__bottle .niche { height: auto; }
+
+/* ------------------------------------------------------------------ footer: the house's own lettering */
+.ftr2__h--wm { margin: 0 0 26px; line-height: 0; }
+.ftr2__wm { display: block; width: min(100%, 720px); height: auto; aspect-ratio: 865.72 / 100; fill: var(--on-night); stroke: var(--on-night); stroke-width: .6px; }
+.ftr2__mark { height: 70px; }
+
+/* ------------------------------------------------------------------ botanicals: bolder and larger, still quiet */
+.sk { stroke-width: 1.9; opacity: .26; }
+.scr--dark .sk { opacity: .2; }
+.land__sk { width: min(44vw, 640px); inset-inline-end: -7vw; bottom: -16vh; opacity: .24; }
+.shelf__sk { width: min(56vw, 820px); inset-inline-end: -14vw; top: -14vh; opacity: .18; }
+.brands2__sk { width: min(64vw, 940px); inset-inline-end: -16vw; bottom: -30vh; opacity: .22; }
+.brands2__sk2 { width: min(34vw, 480px); inset-inline-start: -9vw; bottom: -10vh; opacity: .18; }
+.since2__sk { width: min(60vw, 880px); inset-inline-start: -18vw; bottom: -28vh; opacity: .18; }
+.contact2__sk { width: min(48vw, 700px); inset-inline-start: -12vw; bottom: -26vh; opacity: .18; }
+.spread__sk { width: min(58vw, 860px); inset-inline-start: -14vw; bottom: -26vh; opacity: .2; }
+.ftr2__sk { width: min(58vw, 860px); inset-inline-end: -14vw; bottom: -22vh; opacity: .14; }
+.msgform__sk { width: min(46vw, 660px); inset-inline-end: -10vw; bottom: -20vh; opacity: .2; }
+.pdp__sk { width: min(52vw, 760px); inset-inline-end: -12vw; bottom: -22vh; opacity: .16; }
+
+/* a name of several lines steps down so all its lines fit in about two thirds of the window */
+.land__name { font-size: min(29vh, calc(124vw / var(--wlen, 6)), calc(66vh / (var(--lines, 1) * .82)), 22rem); }
+@media (max-width: 767.98px), (max-aspect-ratio: 4/5) { .land__name { font-size: min(17vh, calc(112vw / var(--wlen, 6)), calc(40vh / (var(--lines, 1) * .82))); } }
+/* botanicals kept clear of type */
+.spread__sk { inset-inline-start: auto; inset-inline-end: -12vw; bottom: -34vh; width: min(52vw, 760px); opacity: .16; }
+.ftr2__sk { inset-inline-end: -22vw; bottom: -40vh; width: min(54vw, 800px); opacity: .12; }
+
+/* ==================================================================== the product page, V2 */
+.pdp--v2 .pdp__screen { padding-block: calc(var(--hdr-space) - 4px) calc(var(--fold) + 46px); align-content: start; }
+.pdp--v2 .crumbs { padding-block: 4px 10px; }
+.pdp__top--v2 { display: grid; gap: 30px; padding-bottom: 0; align-items: center; }
+@media (min-width: 1280px) {
+  .pdp__top--v2 { grid-template-columns: minmax(0, 1.1fr) minmax(0, .86fr) minmax(0, .94fr); gap: clamp(32px, 3.4vw, 72px); }
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .pdp__top--v2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pdp__top--v2 .pstage { grid-row: 1 / span 2; }
+}
+
+/* the stage: the bottle standing on the paper over a pale disc in the perfume's own colour, its notes peeking out */
+.pstage { --acc: #0e473f; position: relative; display: grid; justify-items: center; align-content: center; isolation: isolate; }
+.pstage--taupe { --acc: #a79a8b; }
+.pstage__disc { position: absolute; z-index: -2; left: 50%; top: 44%; width: min(84%, 54vh); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: color-mix(in srgb, var(--acc) 14%, var(--paper)); }
+.pstage__frames { position: relative; display: grid; width: 100%; height: min(56vh, 560px); }
+.pstage__slide { grid-area: 1 / 1; display: grid; place-items: center; margin: 0; opacity: 0; scale: .97; pointer-events: none; transition: opacity 720ms ease, scale 1000ms var(--ease-out); }
+.pstage__slide.is-active { opacity: 1; scale: 1; pointer-events: auto; }
+.pstage__zoom { display: grid; place-items: center; width: 100%; height: 100%; cursor: zoom-in; }
+.pstage__img { height: 100%; width: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(0 30px 26px rgba(0, 0, 0, .24)) drop-shadow(0 6px 8px rgba(0, 0, 0, .1)); }
+.pstage__niche { display: block; height: 100%; width: auto; aspect-ratio: 4 / 5; max-width: 100%; }
+.pstage__badges { position: absolute; top: 0; inset-inline-start: 0; display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pstage__thumbs { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
+.pstage__thumb { display: grid; place-items: center; width: 62px; height: 62px; padding: 4px; border: 1px solid var(--line-2); background: var(--well); transition: border-color 300ms ease, transform 300ms var(--ease-out); }
+.pstage__thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.pstage__thumb.is-active { border-color: var(--ink); }
+.pstage__thumb:hover { transform: translateY(-2px); }
+
+/* the buying column: the house small, the perfume's name large (not huge), price, sizes, the buttons */
+.pdp__info--v2 { display: grid; gap: 14px; align-content: center; }
+.pdp__brand { justify-self: start; font-size: 11px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: var(--ink-3); }
+.pdp__brand:hover { color: var(--ink); }
+.pdp--v2 .pdp__name { margin: 0; font-size: clamp(2.6rem, 1.5rem + 2.4vw, 4.4rem); line-height: .96; text-wrap: balance; }
+.pdp--v2 .pdp__meta { margin: 0; font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-3); }
+.pdp--v2 .pdp__price { margin: 4px 0 0; font-family: var(--f-display); font-size: clamp(1.6rem, 1.3rem + .6vw, 2rem); }
+.pdp--v2 .pdp__short { margin: 0; font-family: var(--f-display); font-size: 1.15rem; line-height: 1.45; color: var(--ink-2); }
+.pdp--v2 .buy { margin-top: 6px; }
+
+/* the about column: the description, the notes as pictures by layer, the details */
+.pdp__about { display: grid; gap: 18px; align-content: center; min-width: 0; }
+@media (min-width: 1280px) { .pdp__about { padding-inline-start: clamp(20px, 2vw, 36px); border-inline-start: 1px dashed var(--line-2); } }
+.pdp__desc p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.65; color: var(--ink-2); }
+.pnotes { display: grid; gap: 14px; margin: 0; padding-block: 16px; border-block: 1px dashed var(--line-2); }
+.pnotes__col { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: start; gap: 12px; margin: 0; }
+.pnotes__l { margin: 0; padding-top: 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3); }
+.pnotes__list { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.pnote { display: grid; justify-items: center; gap: 6px; width: 78px; text-align: center; }
+.pnote__img { display: grid; place-items: center; width: 70px; height: 70px; border: 1px solid var(--line); background: var(--well); overflow: hidden; }
+.pnote__img img { width: 84%; height: 84%; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .14)); }
+.pnote__n { font-family: var(--f-display); font-size: .98rem; line-height: 1.15; }
+.pnotes--text dd { margin: 0; font-family: var(--f-display); font-size: 1.05rem; color: var(--ink-2); }
+.pdp__specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px 18px; margin: 0; }
+.pdp__specs dt { font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3); }
+.pdp__specs dd { margin: 2px 0 0; font-family: var(--f-display); font-size: 1.05rem; }
+
+/* along the foot of the first screen: delivery and sharing */
+.pdp__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; margin-top: clamp(14px, 2.6vh, 30px); padding-top: 14px; border-top: 1px dashed var(--line-2); }
+.pdp__foot .assure { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 0; padding: 0; border: 0; }
+.pdp__foot .assure li { padding: 0; border: 0; font-size: 13px; }
+.pdp__foot .share { margin: 0; padding: 0; border: 0; gap: 16px; }
+
+/* phones and narrow screens: everything stacks; the bottle first */
+@media (max-width: 1023.98px) {
+  .pstage__frames { height: min(46vh, 440px); }
+  .pstage__disc { width: min(80vw, 46vh); }
+  .pdp__foot { justify-content: flex-start; }
+}
+
+.pstage__frames { grid-template-rows: 100%; grid-template-columns: 100%; }
+.pstage__slide { min-height: 0; height: 100%; }
+.pstage__zoom { min-height: 0; overflow: visible; }
+.pstage__img { max-height: 100%; }
+.pstage__niche { height: 100%; max-height: 100%; }
+.pdp__stockdot:not(:empty) { margin-inline-start: 14px; }
+
+/* every page is made of screens that hold their own room for the header: main adds none */
+main { padding-top: 0; padding-bottom: 0; }
+/* the picture fills the stage and keeps its shape (its height can't come from an auto-sized grid row) */
+.pstage__zoom { position: relative; display: block; width: 100%; height: 100%; }
+.pstage__img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; }
+.pstage__niche { position: absolute; inset: 0; margin: auto; height: 100%; width: auto; aspect-ratio: 4 / 5; max-width: 100%; }
+
+/* product stage, round 5 fixes: wider buying column, thumbnails that hold their picture, phone gutters */
+@media (min-width: 1280px) {
+  .pdp__top--v2 { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr) minmax(0, .8fr); }
+}
+.pstage__thumb { display: block; overflow: hidden; }
+.pstage__thumb img { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; }
+.pstage__thumb--cut { background: transparent; }
+.pdp--v2 .buy .addbtn { flex: 1; padding-inline: 14px; text-wrap: balance; }
+@media (max-width: 1023.98px) {
+  .pdp__top.pdp__top--v2 { padding-inline: var(--gutter); }
+  .pdp__top--v2 .pdp__info { padding-inline: 0; }
+}
+
+/* ==================================================================== Our Story: drawn pictures instead of photos */
+/* every picture is line work in the ink colour; its lines draw themselves in when the chapter arrives (pathLength 1),
+   scent keeps drifting off it, and a few parts move for as long as it is on screen */
+.sa { display: block; width: 100%; height: auto; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+.sa use { fill: currentColor; stroke: none; }
+.sa__d { stroke-dasharray: 1 2; stroke-dashoffset: 1.001; transition: stroke-dashoffset 1.9s cubic-bezier(.55, .08, .25, 1); transition-delay: calc(var(--d, 0) * 150ms + 150ms); }
+.sa__f { opacity: 0; transition: opacity 1.6s ease .5s; }
+.sa__dots { stroke-dasharray: 0 7; stroke-width: 2.3; }
+.sa__studs { stroke-dasharray: 0 8.6; stroke-width: 3; }
+.story__hero .story__title { font-size: clamp(2.6rem, 1rem + 5.4vw, 7rem); }
+.sa__w { opacity: 0; stroke-dasharray: .24 .76; stroke-dashoffset: 1; transition: opacity 1.4s ease; transition-delay: calc(var(--d, 0) * 500ms + 2.2s); }
+.sa__p { fill: var(--paper); }
+.sa__leaf { opacity: 0; stroke-width: 1.6; transform-box: fill-box; transition: opacity 1s ease .9s, transform 2.8s cubic-bezier(.6, .05, .2, 1) 2.6s; }
+.sa__leaf * { vector-effect: non-scaling-stroke; }
+.sa__leaf--l { transform-origin: 0 50%; }
+.sa__leaf--r { transform-origin: 100% 50%; }
+.sa__inside { opacity: 0; transition: opacity 1.6s ease 3s; }
+.sa__glow { fill: currentColor; stroke: none; opacity: .07; }
+.sa__sway { transform-box: fill-box; transform-origin: 50% 100%; }
+.sa__sandtop, .sa__sandbot { fill: currentColor; fill-opacity: 0; transition: stroke-dashoffset 1.9s cubic-bezier(.55, .08, .25, 1) calc(var(--d, 0) * 150ms + 150ms), fill-opacity 1.4s ease 3.6s; }
+.sa__sand { opacity: 0; stroke-dasharray: 0 .085; stroke-width: 2.3; transition: opacity 1s ease 3.8s; }
+/* the opening dial */
+.sa--dial { stroke-width: 1.05; }
+.sa__tick { opacity: 0; transition: opacity .7s ease; transition-delay: calc(var(--d, 0) * 45ms + 700ms); }
+.sa__tick--l { stroke-width: 1.7; }
+.sa__yr { fill: var(--ink-2); stroke: none; font-family: var(--f-body); font-size: 12px; font-weight: 600; letter-spacing: .32em; opacity: 0; transition: opacity 1.2s ease 2.6s; }
+.sa__dot { fill: currentColor; stroke: none; opacity: 0; transition: opacity 1.2s ease 2.2s; }
+.sa__orbit { animation: sa-orbit var(--t, 90s) linear infinite; }
+.sa__orbit--rev { animation-direction: reverse; }
+.sa__spin { animation: sa-orbit 260s linear infinite; }
+
+/* arrived (or no pager at all): drawn, and the idle motion starts */
+:is(.was-here, html:not(.has-pager) .scr) .sa__d { stroke-dashoffset: 0; }
+:is(.was-here, html:not(.has-pager) .scr) .sa__f { opacity: .38; }
+:is(.was-here, html:not(.has-pager) .scr) .sa__w { opacity: .8; animation: sa-flow 5.6s linear infinite; animation-delay: calc(var(--d, 0) * 1.3s); }
+:is(.was-here, html:not(.has-pager) .scr) .sa__leaf { opacity: 1; transform: scaleX(.56); }
+:is(.was-here, html:not(.has-pager) .scr) .sa__inside { opacity: 1; }
+:is(.was-here, html:not(.has-pager) .scr) .sa__sway { animation: sa-sway 5.5s ease-in-out infinite alternate; }
+:is(.was-here, html:not(.has-pager) .scr) :is(.sa__sandtop, .sa__sandbot) { fill-opacity: .12; }
+:is(.was-here, html:not(.has-pager) .scr) .sa__sand { opacity: .85; animation: sa-fall 1.5s linear infinite; }
+:is(.was-here, html:not(.has-pager) .scr) .sa__tick { opacity: .5; }
+:is(.was-here, html:not(.has-pager) .scr) .sa__tick--l { opacity: .95; }
+:is(.was-here, html:not(.has-pager) .scr) :is(.sa__yr, .sa__dot) { opacity: 1; }
+@keyframes sa-flow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes sa-fall { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -.085; } }
+@keyframes sa-sway { from { rotate: -3.5deg; } to { rotate: 3.5deg; } }
+@keyframes sa-orbit { from { transform: rotate(var(--s, 0deg)); } to { transform: rotate(calc(var(--s, 0deg) + 360deg)); } }
+
+/* placement: the dial sits behind the title; each chapter's picture stands under its name */
+.story__heroin { isolation: isolate; }
+.story__dial { position: absolute; z-index: -1; left: 50%; top: 50%; width: min(78vh, 820px, 94vw); translate: -50% -50%; color: var(--ink); pointer-events: none; }
+.story__art { display: block; width: clamp(210px, 19vw, 320px); margin-top: clamp(16px, 3vh, 40px); color: var(--ink); }
+@media (max-width: 899.98px) {
+  .sa { stroke-width: 2.3; }
+  .sa--dial { stroke-width: 1.6; }
+  .sa__leaf { stroke-width: 1.1; }
+  .story__art { width: 132px; margin-top: 4px; }
+  .story__dial { width: min(118vw, 74vh); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sa *, .sa { transition: none !important; animation: none !important; }
+  .sa__d { stroke-dashoffset: 0; }
+  .sa__f { opacity: .38; }
+  .sa__w { opacity: .7; stroke-dasharray: none; }
+  .sa__leaf { opacity: 1; transform: scaleX(.56); }
+  .sa__inside, .sa__yr, .sa__dot { opacity: 1; }
+  .sa__tick { opacity: .5; }
+  .sa__sand { opacity: .85; }
+  :is(.sa__sandtop, .sa__sandbot) { fill-opacity: .12; }
+}
+
+/* the corner Get now reads as a solid label laid over the drawing behind it */
+.land__get--corner { background: color-mix(in srgb, var(--paper) 82%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* the notes as pictures: each layer's name above its row, round tiles, the ingredient sitting a little proud of its disc */
+.pdp__fam { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0; font-family: var(--f-display); font-size: 1.12rem; }
+.pdp__fam span { font-family: var(--f-body); font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3); }
+html:is([lang="ar"], [lang="ur"], [lang="hi"]) .pdp__fam span { font-size: 13px; letter-spacing: 0; }
+.pnotes { gap: 16px; }
+.pnotes__col { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.pnotes__l { padding-top: 0; }
+.pnotes__list { gap: 12px 8px; }
+.pnote { width: 66px; gap: 7px; }
+.pnote__img { width: 56px; height: 56px; border: 0; border-radius: 50%; overflow: visible; background: color-mix(in srgb, var(--ink) 6%, var(--paper)); }
+.pnote__img img { width: 104%; height: 104%; max-width: none; object-fit: contain; filter: drop-shadow(0 5px 5px rgba(0, 0, 0, .18)); transition: transform 500ms var(--ease-out); }
+.pnote:hover .pnote__img img { transform: translateY(-3px) scale(1.06); }
+.pnote__n { font-size: .92rem; line-height: 1.12; text-wrap: balance; }
+.pnotes--text .pnotes__col { grid-template-columns: 62px minmax(0, 1fr); }
+
+/* page titles sit at the same height everywhere (the shop's): checkout, lists, policies, orders */
+.co.scr, .listpage.scr, .prose-page.scr, .order.scr { padding-top: calc(var(--hdr-space) + clamp(20px, 3.4vh, 44px)); }
+/* the contact screen's saffron keeps below the ways to reach the house */
+.contact2__sk { width: min(34vw, 490px); inset-inline-start: -6vw; bottom: -31vh; opacity: .17; }
+
+/* picture credits */
+.credits__intro { max-width: 46em; margin: 0 0 clamp(24px, 4vh, 44px); font-size: 15px; line-height: 1.7; color: var(--ink-2); }
+.credits__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px 28px; margin: 0; padding: 0; list-style: none; }
+.credits__item { display: flex; align-items: center; gap: 14px; padding-block: 10px; border-bottom: 1px dashed var(--line-2); }
+.credits__img { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 6%, var(--paper)); }
+.credits__img img { width: 100%; height: 100%; object-fit: contain; }
+.credits__t { display: grid; gap: 2px; min-width: 0; font-size: 12.5px; color: var(--ink-3); }
+.credits__t b { font-family: var(--f-display); font-size: 1.05rem; font-weight: 400; color: var(--ink); }
+.credits__t span { overflow-wrap: anywhere; }
+.credits__t a { justify-self: start; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.ftr2__base p a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+/* note tiles: the picture is laid over its disc absolutely (a percentage height inside an auto grid row would not
+   resolve, and tall pictures like vanilla pods spilled over the names); a little tighter so 14 notes still fit */
+.pnotes { gap: 12px; padding-block: 12px; }
+.pnotes__col { gap: 7px; }
+.pnotes__list { gap: 8px 6px; }
+.pnote { width: 62px; gap: 5px; }
+.pnote__img { position: relative; display: block; width: 50px; height: 50px; }
+.pnote__img img { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); }
+.pnote__n { font-size: .88rem; }
+.pdp__about { gap: 14px; }
+
+/* ==================================================================== round 6: the landing */
+/* the swept leaves behind everything: three depths a side, each swaying slowly from the edge and drifting a little
+   against the pointer; they fade out toward the middle so the name and the bottle keep the centre */
+.land__leaves { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.land__lv {
+  position: absolute; top: 0; height: 100%; width: auto; max-width: none; opacity: var(--o, .36);
+  translate: calc(var(--mx, 0) * var(--d, 10px) * -1) calc(var(--my, 0) * var(--d, 10px) * -.6);
+  will-change: transform; user-select: none;
+}
+.land__lv--l1, .land__lv--l2, .land__lv--l3 { left: 0; transform-origin: 0 50%; -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 96%); mask-image: linear-gradient(90deg, #000 40%, transparent 96%); }
+.land__lv--r1, .land__lv--r2, .land__lv--r3 { right: 0; transform-origin: 100% 50%; -webkit-mask-image: linear-gradient(270deg, #000 40%, transparent 96%); mask-image: linear-gradient(270deg, #000 40%, transparent 96%); }
+.land__lv--l1, .land__lv--r1 { --o: .3; --d: 6px; --t: 17s; }
+.land__lv--l2, .land__lv--r2 { --o: .36; --d: 13px; --t: 13s; }
+.land__lv--l3, .land__lv--r3 { --o: .44; --d: 22px; --t: 10.5s; }
+.land__lv--r2, .land__lv--l3 { animation-delay: -4s; }
+@media (prefers-reduced-motion: no-preference) {
+  .land__lv { animation: land-sway var(--t, 13s) ease-in-out infinite alternate; }
+}
+@keyframes land-sway { from { rotate: -1.3deg; } to { rotate: 1.5deg; } }
+
+/* the bottle moves like a sticker on the page: it follows the pointer flat, no lean */
+.land__tilt { transform: translate3d(calc(var(--mx, 0) * 22px), calc(var(--my, 0) * 16px), 0); transform-style: flat; }
+/* the shine, a touch brighter */
+.land__gloss::before { background: linear-gradient(104deg, transparent 37%, rgba(255, 255, 255, 0) 41%, rgba(255, 255, 255, .8) 48%, rgba(255, 255, 255, .26) 53%, transparent 59%); background-size: 260% 100%; }
+.land__gloss::after { background: radial-gradient(44% 36% at calc(50% + var(--mx, 0) * 42%) calc(34% + var(--my, 0) * 26%), rgba(255, 255, 255, .44), rgba(255, 255, 255, 0) 70%); }
+
+/* the price sits with Get now in the corner; the bottle takes the middle */
+.land__bottle { top: 49%; height: min(60vh, 660px); }
+.land__buy {
+  left: auto; right: auto; top: auto; translate: none; inset-inline-start: auto;
+  inset-inline-end: max(var(--gutter), calc((100% - var(--maxw)) / 2 + var(--gutter)));
+  bottom: calc(var(--fold) + clamp(28px, 6vh, 64px) + 54px + 14px); justify-items: end;
+}
+.land__price { text-align: end; }
+.land__pr { justify-self: end; }
+
+/* phones and tall screens: the name at the top, the bottle under it (its cap may cross the letters), the line about
+   the perfume under the bottle, then the price and Get now side by side */
+@media (max-width: 767.98px), (max-aspect-ratio: 4/5) {
+  .land__names .land__name { top: 26%; font-size: min(14vh, calc(108vw / var(--wlen, 6)), calc(24vh / (var(--lines, 1) * .82))); }
+  .land__bottle { top: 50%; height: min(40svh, 420px); }
+  .land__copy {
+    display: grid; inset-inline-start: 50%; translate: -50% 0; top: calc(50% + 20svh + 14px); bottom: auto;
+    width: min(86vw, 380px); text-align: center; justify-items: center;
+  }
+  [dir="rtl"] .land__copy { translate: 50% 0; }
+  .land__item { justify-items: center; gap: 6px; }
+  .land__desc { font-size: 1.02rem; line-height: 1.4; }
+  .land__buy { inset-inline-start: var(--gutter); inset-inline-end: auto; bottom: calc(var(--fold) + 26px + 12px); justify-items: start; }
+  .land__price { text-align: start; }
+  .land__pr { justify-self: start; }
+  .land__get--corner { inset-inline-end: var(--gutter); translate: none; bottom: calc(var(--fold) + 26px); min-width: 0; height: 50px; padding: 0 30px; }
+  [dir="rtl"] .land__get--corner { translate: none; }
+  .land__lv { height: 58%; }
+  .land__lv--r1, .land__lv--r2, .land__lv--r3 { top: auto; bottom: 0; }
+  .land__lv--l1, .land__lv--r1 { --o: .22; }
+  .land__lv--l2, .land__lv--r2 { --o: .26; }
+  .land__lv--l3, .land__lv--r3 { --o: .3; }
+}
+@media ((max-width: 767.98px) or (max-aspect-ratio: 4/5)) and (max-height: 720px) { .land__desc { display: none; } }
+/* the leaves: quieter, and gone before the middle */
+.land__lv--l1, .land__lv--r1 { --o: .17; }
+.land__lv--l2, .land__lv--r2 { --o: .21; }
+.land__lv--l3, .land__lv--r3 { --o: .26; }
+.land__lv--l1, .land__lv--l2, .land__lv--l3 { -webkit-mask-image: linear-gradient(90deg, #000 28%, transparent 86%); mask-image: linear-gradient(90deg, #000 28%, transparent 86%); }
+.land__lv--r1, .land__lv--r2, .land__lv--r3 { -webkit-mask-image: linear-gradient(270deg, #000 28%, transparent 86%); mask-image: linear-gradient(270deg, #000 28%, transparent 86%); }
+.land__bottle { height: min(58vh, 640px); }
+@media (max-width: 767.98px), (max-aspect-ratio: 4/5) {
+  .land__lv--l1, .land__lv--r1 { --o: .13; }
+  .land__lv--l2, .land__lv--r2 { --o: .16; }
+  .land__lv--l3, .land__lv--r3 { --o: .19; }
+  .land__bottle { height: min(44svh, 440px); }
+  .land__copy { top: calc(50% + 22svh + 12px); }
+}
+@media (max-width: 767.98px), (max-aspect-ratio: 4/5) {
+  .land__names .land__name { top: 23%; }
+  .land__bottle { top: 53%; }
+  .land__copy { top: calc(53% + 22svh + 12px); }
+}
+
+/* ==================================================================== round 6: the hover sheet, beside the perfume */
+/* its own size (not the card's), placed by peek.js on the side that hides the least; the frosted glass stays */
+.peek { container-type: normal; width: 300px; height: auto; min-height: 0; }
+.peek.is-open { pointer-events: auto; }
+.peek__glass { -webkit-mask-image: none; mask-image: none; }
+.peek__in { position: relative; z-index: 1; height: auto; overflow: visible; align-content: start; gap: 12px; padding: 18px 18px 16px; pointer-events: none; }
+.peek__in :is(a, button) { position: relative; z-index: 2; pointer-events: auto; }
+/* the whole sheet is a link to the perfume: anything that is not a button opens it */
+.peek__hit { position: absolute; inset: 0; z-index: 1; cursor: pointer; clip-path: var(--pk-clip); transition: clip-path 380ms var(--ease-curtain); }
+.peek.is-open .peek__hit { transition: clip-path 720ms var(--ease-curtain); }
+/* the wipe opens from the card's side */
+.peek[data-side="right"] { --pk-clip: inset(0 100% 0 0); --pk-clip-g: inset(24px calc(100% - 24px) 24px 24px); }
+.peek[data-side="left"] { --pk-clip: inset(0 0 0 100%); --pk-clip-g: inset(24px 24px 24px calc(100% - 24px)); }
+.peek[data-side="below"] { --pk-clip: inset(0 0 100% 0); --pk-clip-g: inset(24px 24px calc(100% - 24px) 24px); }
+.peek[data-side="above"] { --pk-clip: inset(100% 0 0 0); --pk-clip-g: inset(calc(100% - 24px) 24px 24px 24px); }
+.peek.is-open[data-side] { --pk-clip: inset(0 0 0 0); --pk-clip-g: inset(24px 24px 24px 24px); }
+/* the notes: small discs at the top, the ingredient sitting a little proud of each, overlapping like a string */
+.peek__notes { display: flex; flex-wrap: wrap; margin: 0 0 2px; padding: 0; list-style: none; }
+.peek__notes li {
+  position: relative; width: 36px; height: 36px; margin-inline-end: -7px; border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 7%, var(--paper)); box-shadow: 0 0 0 2px rgba(246, 245, 242, .92);
+}
+.peek__notes img { position: absolute; inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px); object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .18)); }
+.peek.is-open .peek__notes li { animation: peek-note 600ms var(--ease-out) both; animation-delay: calc(140ms + var(--i, 0) * 45ms); }
+@keyframes peek-note { from { opacity: 0; transform: translateY(6px) scale(.85); } to { opacity: 1; transform: none; } }
+.peek__head { display: grid; gap: 6px; }
+.peek__meta { margin: 0; }
+.peek__name { margin: 0; font-family: var(--f-display); font-size: 1.55rem; line-height: 1.04; overflow-wrap: anywhere; text-wrap: balance; }
+.peek__desc { margin: 0; -webkit-line-clamp: 3; }
+.peek__fams { margin: 0; }
+.peek__price { font-family: var(--f-display); font-size: 1.2rem; font-weight: 400; }
+/* the card it belongs to is marked quietly, so the eye joins them */
+.card.is-peeked .card__visual { outline: 1px solid var(--ink); outline-offset: 5px; transition: outline-offset 300ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .peek.is-open .peek__notes li { animation: none; } }
+
+/* ==================================================================== round 6: the brand index print */
+/* a framed print that follows the pointer: a double rule, a pale disc, the brand's bottle, its notes peeking out */
+.bpk { width: clamp(210px, 17vw, 290px); }
+.bpk__frame {
+  position: relative; display: block; aspect-ratio: 4 / 5; isolation: isolate; overflow: visible;
+  background: var(--paper); border: 1px solid var(--ink);
+  box-shadow: inset 0 0 0 7px var(--paper), inset 0 0 0 8px var(--line-2), 0 46px 70px -38px rgba(0, 0, 0, .5), 0 10px 22px -12px rgba(0, 0, 0, .2);
+}
+.bpk__disc { position: absolute; z-index: -2; left: 50%; top: 52%; width: 74%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, var(--paper)); }
+.bpk__bottle { position: absolute; z-index: 1; left: 50%; top: 50%; height: 76%; width: auto; max-width: 78%; object-fit: contain; translate: -50% -50%; filter: drop-shadow(0 18px 16px rgba(0, 0, 0, .26)); transition: opacity 260ms ease; }
+.bpk__n { position: absolute; z-index: 0; width: 38%; height: auto; object-fit: contain; opacity: 0; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .16)); transition: opacity 360ms ease, translate 700ms var(--ease-out); }
+.bpk__n--a { left: 4%; bottom: 10%; rotate: -16deg; }
+.bpk__n--b { right: 2%; top: 8%; rotate: 14deg; width: 32%; }
+.bpk__n--c { right: 6%; bottom: 6%; rotate: -4deg; width: 28%; }
+.bindex__peek.bpk .niche { box-shadow: none; }
+.bpk .bpk__bottle { width: auto; height: 74%; max-width: 76%; filter: drop-shadow(0 18px 16px rgba(0, 0, 0, .26)); }
+.bpk .bpk__n { height: auto; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .16)); }
+.bpk .bpk__n--a { width: 40%; }
+.bpk .bpk__n--b { width: 33%; }
+.bpk .bpk__n--c { width: 29%; }
+
+/* ==================================================================== round 6: the product page fills its screen */
+/* crumbs, then the bottle and the words centred in all the height there is, then delivery and sharing just above
+   the folio: no empty band at the foot on tall windows; the bottle grows with the window */
+.pdp--v2 .pdp__screen { grid-template-rows: auto minmax(0, 1fr) auto; align-content: stretch; padding-bottom: calc(var(--fold) + 34px); }
+.pdp--v2 .pdp__top--v2 { align-self: center; padding-block: clamp(8px, 2.5vh, 40px); }
+.pdp--v2 .pdp__foot { align-self: end; margin-top: 0; }
+@media (min-width: 1024px) {
+  .pstage__frames { height: min(58vh, 760px); }
+  .pstage__disc { width: min(84%, 56vh); }
+}
+@media (min-width: 1024px) and (min-height: 1000px) {
+  .pdp--v2 .pdp__name { font-size: clamp(2.8rem, 1.6rem + 2.6vw, 5rem); }
+}
+/* the same light that crosses the landing bottle, crossing the cut-out here */
+.pstage__gloss { position: absolute; inset: 0; pointer-events: none; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.pstage__gloss::before {
+  content: ""; position: absolute; inset: 0; mix-blend-mode: screen;
+  background: linear-gradient(104deg, transparent 37%, rgba(255, 255, 255, 0) 41%, rgba(255, 255, 255, .8) 48%, rgba(255, 255, 255, .26) 53%, transparent 59%);
+  background-size: 260% 100%; background-position: 140% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pstage__slide--cut.is-active .pstage__gloss::before { animation: land-sweep 6.5s cubic-bezier(.45, 0, .2, 1) 1.4s infinite; }
+}
+@media (min-width: 1024px) {
+  .pstage__frames { height: min(58vh, 610px); }
+  .pstage__disc { width: min(88%, 54vh, 560px); }
+}
+.pdp--v2 .pdp__top--v2 { padding-block: clamp(0px, 1.4vh, 36px); }
+/* short laptop screens: the notes a little more compact so the whole first screen still fits */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .pnote { width: 56px; gap: 4px; }
+  .pnote__img { width: 42px; height: 42px; }
+  .pnote__n { font-size: .82rem; }
+  .pnotes { gap: 9px; padding-block: 10px; }
+  .pnotes__list { gap: 6px 4px; }
+  .pdp__about { gap: 11px; }
+  .pdp__desc p { font-size: 13.5px; line-height: 1.55; margin-bottom: 4px; }
+  .pdp--v2 .pdp__info--v2 { gap: 11px; }
+}
+@media (min-width: 1024px) and (max-height: 860px) {
+  .pdp--v2 .crumbs { padding-block: 0 4px; }
+  .pdp--v2 .pdp__screen { padding-bottom: calc(var(--fold) + 26px); }
+  .pdp--v2 .pdp__foot { padding-top: 9px; }
+}
+@media (min-width: 1024px) and (max-height: 860px) { .pnotes { gap: 6px; } .pnotes__col { gap: 5px; } }
+@media (min-width: 1024px) and (max-height: 860px) { .pstage__frames { height: min(53vh, 610px); } .pstage__thumbs { margin-top: 10px; } }
+
+/* ==================================================================== round 7: the landing's leaf art */
+/* the two halves of the leaf illustration, one at each edge, filling the screen's height: soft ink lines that float
+   a little, drift against the pointer, and catch a faint passing light now and then */
+.land__lv { display: none; }
+.land__art {
+  position: absolute; top: 0; height: 100%; display: block; aspect-ratio: var(--ar);
+  translate: calc(var(--mx, 0) * var(--d, 12px) * -1) calc(var(--my, 0) * var(--d, 12px) * -.6);
+  will-change: transform; pointer-events: none;
+}
+.land__art img { display: block; width: 100%; height: 100%; max-width: none; opacity: .22; user-select: none; }
+.land__art--l { left: 0; --ar: 1182 / 1652; --d: 10px; }
+.land__art--r { right: 0; --ar: 1574 / 1652; --d: 16px; }
+.land__artgloss { position: absolute; inset: 0; overflow: hidden; -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; }
+.land__artgloss::before {
+  content: ""; position: absolute; top: -10%; bottom: -10%; left: 0; width: 34%;
+  background: linear-gradient(100deg, transparent 0%, rgba(20, 20, 20, .22) 42%, rgba(20, 20, 20, .34) 50%, rgba(20, 20, 20, .22) 58%, transparent 100%);
+  transform: translateX(-120%) skewX(-14deg); opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .land__art--l { animation: art-float 11s ease-in-out infinite alternate; }
+  .land__art--r { animation: art-float 13s ease-in-out -5s infinite alternate-reverse; }
+  .land__artgloss::before { animation: art-sweep 11s cubic-bezier(.45, 0, .25, 1) 2s infinite; }
+  .land__art--r .land__artgloss::before { animation-delay: 3.6s; }
+}
+@keyframes art-float { from { transform: translate3d(0, -7px, 0) rotate(-.35deg); } to { transform: translate3d(0, 9px, 0) rotate(.45deg); } }
+@keyframes art-sweep { 0% { transform: translateX(-120%) skewX(-14deg); opacity: 0; } 4% { opacity: 1; } 38% { transform: translateX(360%) skewX(-14deg); opacity: 1; } 42%, 100% { transform: translateX(360%) skewX(-14deg); opacity: 0; } }
+/* phones: each half takes the top or the bottom part of the screen */
+@media (max-width: 767.98px), (max-aspect-ratio: 4/5) {
+  .land__art { height: 56%; }
+  .land__art--r { top: auto; bottom: 0; }
+  .land__art img { opacity: .17; }
+}
+/* the perfume's name, behind the bottle: in ink now, not grey */
+.land__name { color: var(--ink); }
+@media (max-width: 767.98px), (max-aspect-ratio: 4/5) {
+  .land__art--l { -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 62%, transparent 100%); }
+  .land__art--r { -webkit-mask-image: linear-gradient(0deg, #000 62%, transparent 100%); mask-image: linear-gradient(0deg, #000 62%, transparent 100%); }
+}
+.credits__art { margin: -16px 0 clamp(24px, 4vh, 44px); font-size: 14px; color: var(--ink-2); }
+.credits__art a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ==================================================================== round 7: the sketches, massive */
+/* each botanical fills its whole screen as a faint drawing behind everything, set a little off centre and turned,
+   rather than tucked in a corner */
+:is(.shelf__sk, .brands2__sk, .since2__sk, .spread__sk, .contact2__sk, .ftr2__sk, .msgform__sk) {
+  inset: auto; left: 50%; top: 50%; bottom: auto; right: auto;
+  width: max(118vw, 150vh); height: auto; aspect-ratio: 1;
+  translate: calc(-50% + var(--skx, 0%)) calc(-50% + var(--sky, 0%)); rotate: var(--skr, 0deg);
+  opacity: var(--sko, .1);
+}
+.shelf__sk { --skx: 16%; --sky: 4%; --skr: -10deg; }
+.sec--related.shelf .shelf__sk { --skx: -14%; --skr: 14deg; }
+.brands2__sk { --skx: 8%; --sky: 10%; --skr: 8deg; }
+.brands2__sk2 { display: none; }
+.since2__sk { --skx: -12%; --sky: 6%; --skr: -6deg; }
+.spread__sk { --skx: 10%; --skr: 16deg; --sko: .085; }
+.contact2__sk { --skx: -6%; --sky: 8%; --skr: 22deg; --sko: .09; }
+.ftr2__sk { --skx: 14%; --sky: 12%; --skr: -14deg; --sko: .07; }
+.msgform__sk { --skx: 10%; --skr: -18deg; }
+@media (max-width: 767.98px) {
+  :is(.shelf__sk, .brands2__sk, .since2__sk, .spread__sk, .contact2__sk, .ftr2__sk, .msgform__sk) { width: max(150vw, 120vh); --sko: .08; }
+}
+
+/* ==================================================================== round 7: the language icon (文A) */
+/* drawn at the same 1.5 line as the other header icons; on hover the character's strokes draw themselves in turn
+   and the A lifts and tilts as its bar is drawn across */
+.hi--lang .a { transform-origin: 50% 100%; }
+@media (hover: hover) and (pointer: fine) {
+  .hdr__icon:hover .hi--lang .w2 { animation: hi-draw 480ms var(--ease-out); }
+  .hdr__icon:hover .hi--lang .w1 { animation: hi-draw 300ms var(--ease-out) 80ms backwards; }
+  .hdr__icon:hover .hi--lang .w3 { animation: hi-draw 560ms var(--ease-out) 160ms backwards; }
+  .hdr__icon:hover .hi--lang .w4 { animation: hi-draw 560ms var(--ease-out) 260ms backwards; }
+  .hdr__icon:hover .hi--lang .a { animation: hi-lift 820ms var(--ease-out) 120ms; }
+  .hdr__icon:hover .hi--lang .a2 { animation: hi-draw 420ms var(--ease-out) 420ms backwards; }
+}
+@keyframes hi-lift { 0%, 100% { transform: none; } 45% { transform: translate(.6px, -1.8px) rotate(7deg); } }
+@media (prefers-reduced-motion: reduce) { .hdr__icon:hover .hi--lang * { animation: none !important; } }
+html.pager-touch.snap-off { scroll-snap-type: none; }
+
+/* ==================================================================== round 8 */
+/* the leaf art: a little quieter, and each half moved a little further out to its own side (same size) */
+.land__art img { opacity: .17; }
+.land__art--l { left: -4vw; }
+.land__art--r { right: -4vw; }
+@media (max-width: 767.98px), (max-aspect-ratio: 4/5) { .land__art img { opacity: .14; } .land__art--l { left: -10vw; } .land__art--r { right: -10vw; } }
+/* the words that sit over the art read a touch heavier: the nav, and the line at the bottom left (Bellefair has one
+   weight, so a hair of outline in its own colour thickens it evenly) */
+.nav__link { -webkit-text-stroke: .35px currentColor; }
+.land__desc { -webkit-text-stroke: .3px currentColor; color: var(--ink); }
+.land__meta { font-weight: 600; color: var(--ink-2); }
+/* the logo: no rule between the name and "Since 1986", and the line shows on phones too */
+.logo__cap { display: block; padding-top: 0; border-top: 0; font-size: 8.5px; font-weight: 500; letter-spacing: .5em; text-transform: uppercase; text-align: center; line-height: 1; margin-inline-end: -.5em; }
+@media (min-width: 1024px) { .logo__cap { padding-top: 2px; border-top: 0; font-size: 9px; } }
+@media (max-width: 1023.98px) { .logo__stack { gap: 4px; } .logo__cap { font-size: 7.5px; letter-spacing: .45em; } }
+html:is([lang="ar"], [lang="ur"], [lang="hi"]) .logo__cap { letter-spacing: .1em; font-size: 10px; }
+
+.badge--dark { background: var(--ink); color: var(--paper); }
+/* the product page: the house and the name a size larger, filling the top of the buying column */
+.pdp__brand { font-size: 13px; letter-spacing: .3em; }
+.pdp--v2 .pdp__name { font-size: clamp(3rem, 1.5rem + 3.1vw, 5.4rem); line-height: .95; }
+@media (min-width: 1024px) and (min-height: 1000px) { .pdp--v2 .pdp__name { font-size: clamp(3.4rem, 1.7rem + 3.3vw, 6.2rem); } }
+@media (min-width: 1024px) and (max-height: 860px) { .pdp--v2 .pdp__name { font-size: clamp(2.8rem, 1.4rem + 2.8vw, 4.6rem); } }
+.pdp--v2 .pdp__info--v2 { gap: 15px; }
+html:is([lang="ar"], [lang="ur"], [lang="hi"]) .pdp__brand { font-size: 15px; letter-spacing: 0; }
+/* the framed prints catch the same light as the landing bottle: a band sweeps across each picture now and then
+   (staggered along a row), and once more when the pointer arrives */
+.niche__shine {
+  mix-blend-mode: screen; opacity: 1;
+  background: linear-gradient(104deg, transparent 37%, rgba(255, 255, 255, 0) 41%, rgba(255, 255, 255, .6) 48%, rgba(255, 255, 255, .18) 53%, transparent 59%);
+  background-size: 260% 100%; background-position: 140% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card__niche .niche__shine, .mega .niche__shine { animation: land-sweep 8s cubic-bezier(.45, 0, .2, 1) var(--shd, 1.2s) infinite; }
+  .card:nth-child(4n+2) .niche__shine { --shd: 3.2s; }
+  .card:nth-child(4n+3) .niche__shine { --shd: 5.1s; }
+  .card:nth-child(4n+4) .niche__shine { --shd: 7s; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card:hover .niche__shine { animation: niche-sweep 1.15s cubic-bezier(.45, 0, .2, 1) both; }
+}
+@keyframes niche-sweep { from { background-position: 140% 0; } to { background-position: -40% 0; } }
+
+/* ==================================================================== round 8: background art from the owner's pictures */
+/* still and quiet: a corner pair (peony, monstera, leaves), a tall side piece (lily) or a full contour field (topo),
+   sized from the screen's height so it fills the screen whatever its shape */
+.bgart { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.bgart img { position: absolute; display: block; width: auto; max-width: none; opacity: var(--bo, .2); user-select: none; }
+.scr--dark .bgart img, .ftr .bgart img { filter: invert(1); --bo: .13; }
+.bgart--peony .bgart__a { top: 0; left: 0; height: 60vh; }
+.bgart--peony .bgart__b { bottom: 0; right: 0; height: 66vh; }
+.bgart--monstera .bgart__a { top: 0; right: 0; height: 54vh; }
+.bgart--monstera .bgart__b { bottom: 0; left: 0; height: 52vh; }
+.bgart--leaves .bgart__a { top: 0; right: 0; height: 82vh; }
+.bgart--leaves .bgart__b { bottom: 0; left: 0; height: 80vh; }
+.bgart--lily .bgart__a { top: -4vh; right: 0; height: 108vh; }
+.bgart--topo .bgart__a { inset: 0; width: 100%; height: 100%; object-fit: cover; --bo: .22; }
+[dir="rtl"] .bgart--lily .bgart__a { right: auto; left: 0; transform: scaleX(-1); }
+@media (max-width: 767.98px) {
+  .bgart img { --bo: .16; }
+  .bgart--peony .bgart__a, .bgart--monstera .bgart__a { height: 30vh; }
+  .bgart--peony .bgart__b, .bgart--monstera .bgart__b { height: 32vh; }
+  .bgart--leaves .bgart__a, .bgart--leaves .bgart__b { height: 44vh; }
+  .bgart--lily .bgart__a { height: 70vh; top: auto; bottom: 0; }
+}
+.bgart--topo .bgart__a { --bo: .085; }
+.bgart--monstera img { --bo: .12; }
+.bgart--leaves img { --bo: .15; }
+.bgart--peony img { --bo: .17; }
+@media (max-width: 767.98px) { .bgart--topo .bgart__a { --bo: .07; } .bgart--monstera img { --bo: .1; } }
+/* phones: the spread's bottles fit the width (two stand side by side within the screen) */
+@media (max-width: 899.98px) {
+  .spread__stage { min-height: 0; height: auto; gap: 2vw; padding-inline: var(--gutter); }
+  .spread__bottle, .spread__stage--2 .spread__bottle, .spread__stage--3 .spread__bottle, .spread__stage--3 .spread__bottle:nth-child(3) { height: min(34vh, 62vw); }
+  .spread__stage--3 .spread__bottle { height: min(28vh, 44vw); }
+  .spread__bottle img { max-width: 44vw; object-fit: contain; }
+}
+/* buttons of the Get now family keep their words on one line and shrink their padding on small phones */
+.land__get { white-space: nowrap; }
+@media (max-width: 400px) { .land__get { min-width: 0; padding: 0 22px; font-size: 1.15rem; } }
+@media (max-width: 899.98px) and (max-height: 700px) {
+  .spread__bottle, .spread__stage--2 .spread__bottle, .spread__stage--3 .spread__bottle, .spread__stage--3 .spread__bottle:nth-child(3) { height: min(27vh, 56vw); }
+  .spread__title { font-size: 2.2rem; }
+}
+
+/* ==================================================================== round 9 */
+/* words that come up to full ink: on screens they do so as the screen arrives (a quick sweep in reading order), not
+   by scrolling, which a screen that fits the window never does, so no word is ever left faint */
+.has-pager .was-here .is-reading .rw { opacity: 1; transition: opacity 520ms ease calc(var(--f, 0) * 900ms + 250ms); }
+
+/* background art, vector: each motif sized from the screen's height (--u) and set against its own edges */
+.bgart { --k: 1.6; --u: calc(100vh * var(--k)); }
+.bgart img { opacity: var(--bo, .16); }
+.bgart .bgart__p { position: absolute; height: calc(var(--ph) * var(--u)); width: auto; max-width: none; inset: auto; }
+.bgart .bgart__p--l { left: calc(var(--x) * var(--u)); }
+.bgart .bgart__p--r { right: calc(var(--x) * var(--u)); }
+.bgart .bgart__p--t { top: calc(var(--y) * var(--u)); }
+.bgart .bgart__p--b { bottom: calc(var(--y) * var(--u)); }
+.bgart .bgart__cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bgart--peony { --k: 2.4; --bo: .17; }
+.bgart--monstera { --k: 1.55; --bo: .13; }
+.bgart--leaves { --k: .95; --bo: .15; }
+.bgart--lily { --k: 1.45; --bo: .19; }
+.bgart--sage { --k: 1.6; --bo: .2; }
+.bgart--lemon { --k: .82; --bo: .16; }
+.bgart--topo { --bo: .13; }
+.scr--dark .bgart img, .ftr .bgart img { filter: invert(1); }
+.scr--dark .bgart, .ftr .bgart { --bo: .12; }
+@media (max-width: 767.98px) {
+  .bgart--peony { --k: 1.25; } .bgart--monstera { --k: .95; } .bgart--leaves { --k: .6; } .bgart--lily { --k: .9; } .bgart--sage { --k: .95; } .bgart--lemon { --k: .55; }
+  .bgart img { opacity: calc(var(--bo, .16) * .8); }
+}
+
+/* words over the art read clearly: a soft halo of the page's own colour lifts each letter off the lines behind it,
+   and the quieter greys are a shade darker there */
+:is(.scr, .ftr):has(> .bgart) { --ink-2: #2e2c2a; --ink-3: #5c5853; text-shadow: 0 0 1px var(--paper), 0 0 4px var(--paper), 0 0 10px var(--paper), 0 0 18px var(--paper); }
+.scr--deep:has(> .bgart) { text-shadow: 0 0 1px var(--paper-2), 0 0 4px var(--paper-2), 0 0 10px var(--paper-2), 0 0 18px var(--paper-2); }
+:is(.scr--dark, .ftr):has(> .bgart) { --ink-2: rgba(236, 232, 224, .86); --ink-3: rgba(236, 232, 224, .66); text-shadow: 0 0 1px var(--night), 0 0 4px var(--night), 0 0 10px var(--night), 0 0 18px var(--night); }
+:is(.scr, .ftr):has(> .bgart) :is(.btn, .land__get, button, .badge, .niche, .card__visual, .map, .maplibregl-map, img, svg) { text-shadow: none; }
+:is(.scr, .ftr):has(> .bgart) :is(p, li, dd, .link-arrow, .cway, .folio) { -webkit-text-stroke: .2px currentColor; }
+/* the product page: the house written as a signature above the perfume's name (two faces, two roles), the
+   concentration and wearer kept as the small spaced line beneath */
+.pdp--v2 .pdp__brand {
+  display: inline-flex; align-items: center; gap: 14px; margin-bottom: -.12em;
+  font-family: 'Pinyon Script', var(--f-display); font-weight: 400; font-size: clamp(2rem, 1.25rem + 1.25vw, 2.9rem); line-height: 1.05;
+  letter-spacing: 0; text-transform: none; color: var(--ink-2); transition: color 300ms ease;
+}
+.pdp--v2 .pdp__brand::after { content: ""; width: clamp(28px, 3vw, 56px); height: 1px; background: currentColor; opacity: .5; translate: 0 .12em; }
+.pdp--v2 .pdp__brand:hover { color: var(--ink); }
+.pdp--v2 .pdp__meta { margin-top: 2px; }
+html:is([lang="ar"], [lang="ur"], [lang="hi"]) .pdp--v2 .pdp__brand { font-family: var(--f-display); font-size: clamp(1.5rem, 1.1rem + .8vw, 2rem); }
+@media (min-width: 1024px) and (max-height: 860px) { .pdp--v2 .pdp__brand { font-size: clamp(1.8rem, 1.1rem + 1.1vw, 2.4rem); } }
+
+/* background art from the licensed pictures: size (--k, in screen heights) and strength (--bo) per set */
+.bgart--peony { --k: 1.15; --bo: .2; }
+.bgart--monstera { --k: 1.45; --bo: .2; }
+.bgart--lily { --k: 1.05; --bo: .19; }
+.bgart--sage { --k: 1.15; --bo: .19; }
+.bgart--rose { --k: 1.5; --bo: .19; }
+.bgart--jasmine { --k: 1; --bo: .12; }
+.bgart--corners { --k: 1.05; --bo: .17; }
+.bgart--topo { --bo: .16; }
+.bgart--leaves { --bo: .16; }
+.scr--dark .bgart, .ftr .bgart { --bo: .1; }
+@media (max-width: 767.98px) {
+  .bgart--peony { --k: .7; } .bgart--monstera { --k: .9; } .bgart--lily { --k: .62; } .bgart--sage { --k: .7; }
+  .bgart--rose { --k: .8; } .bgart--jasmine { --k: .6; } .bgart--corners { --k: .62; }
+}
+
+/* credits: a small link in the footer, a short pop-up */
+.ftr2__credits { margin-inline-start: 14px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: inherit; opacity: .7; text-decoration: none; }
+.ftr2__credits:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+.credits-dlg { width: min(560px, calc(100vw - 32px)); max-height: min(70vh, 620px); padding: 0; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); overflow: auto; }
+.credits-dlg::backdrop { background: rgba(13, 13, 13, .45); }
+.credits-dlg__x { position: sticky; top: 0; float: right; width: 44px; height: 44px; font-size: 26px; line-height: 1; color: var(--ink-2); }
+.credits-dlg__in { padding: 26px 28px 24px; }
+.credits__t { margin: 0 0 12px; font-family: var(--f-display); font-weight: 400; font-size: 1.9rem; line-height: 1; }
+.credits p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+.credits a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.credits__names { font-size: 12.5px; }
+.credits.scr { padding-top: calc(var(--hdr-space) + 30px); max-width: 760px; }
+
+/* ==================================================================== performance */
+/* grain: the same paper texture, now as specks with their own transparency (no blend mode over the whole window,
+   which made every frame of scrolling re-blend the screen) */
+.grain { inset: 0; background: url('../v2/grain-a.webp') repeat; background-size: 280px 280px; mix-blend-mode: normal; opacity: .5; }
+.scr--dark::after { background: url('../v2/grain-light.webp') repeat; background-size: 280px 280px; mix-blend-mode: normal; opacity: .3; }
+/* no blur over moving content: the header's veil and the landing's button use plain tints */
+.hdr__veil { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.land__get--corner { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--paper) 92%, transparent); }
+/* words over the background art: no layered glow (costly to paint), darker greys and a hair of weight instead */
+:is(.scr, .ftr):has(> .bgart) { text-shadow: none; }
+/* the landing bottle moves by its own transform (set by landing.js); its light follows --gx/--gy on the gloss only */
+.land__tilt { transform: none; }
+.land__art { translate: none; will-change: transform; }
+.land__gloss::after { background: radial-gradient(44% 36% at var(--gx, 50%) var(--gy, 34%), rgba(255, 255, 255, .44), rgba(255, 255, 255, 0) 70%); }
+/* sweeps of light move by transform (no repaint per frame), and only on the screen in view */
+.land__gloss, .pstage__gloss { overflow: hidden; }
+.land__gloss::before, .pstage__gloss::before {
+  background: linear-gradient(104deg, transparent 0%, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .8) 48%, rgba(255, 255, 255, .26) 58%, transparent 74%);
+  background-size: 100% 100%; inset: 0 auto 0 0; width: 70%; transform: translateX(-120%); animation: none;
+}
+.niche__shine { overflow: hidden; background: none; animation: none !important; }
+.niche__shine::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 70%;
+  background: linear-gradient(104deg, transparent 0%, rgba(255, 255, 255, .55) 50%, transparent 100%); transform: translateX(-120%);
+}
+@keyframes sweep-x { 0% { transform: translateX(-120%); } 30%, 100% { transform: translateX(260%); } }
+@keyframes sweep-once { from { transform: translateX(-120%); } to { transform: translateX(260%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .land.is-here .land__bottle.is-active .land__gloss::before { animation: sweep-x 6.5s cubic-bezier(.45, 0, .2, 1) 1.2s infinite; }
+  :is(.is-here, html:not(.has-pager) main) .pstage__slide--cut.is-active .pstage__gloss::before { animation: sweep-x 6.5s cubic-bezier(.45, 0, .2, 1) 1.4s infinite; }
+  :is(.is-here, html:not(.has-pager) main) .card__niche .niche__shine::before { animation: sweep-x 8s cubic-bezier(.45, 0, .2, 1) var(--shd, 1.2s) infinite; }
+  .land:not(.is-here) :is(.land__art, .land__bottle.is-active .land__float) { animation-play-state: paused; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card:hover .niche__shine::before { animation: sweep-once 1.1s cubic-bezier(.45, 0, .2, 1) both; }
+}
+/* the story's drawings pause off screen */
+.story .scr:not(.is-here) :is(.sa__w, .sa__sway, .sa__sand, .sa__orbit, .sa__spin) { animation-play-state: paused; }
+
+/* the first-load screen */
+.boot { position: fixed; inset: 0; z-index: 400; display: grid; place-content: center; justify-items: center; gap: 22px; background: var(--paper); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 620ms ease, visibility 0s linear 620ms; }
+html.booting .boot { opacity: 1; visibility: visible; transition: none; }
+.boot svg { width: 30px; height: auto; fill: var(--ink); }
+.boot i { display: block; width: 64px; height: 1px; background: var(--line-2); overflow: hidden; position: relative; }
+.boot i::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform: translateX(-100%); }
+@media (prefers-reduced-motion: no-preference) {
+  html.booting .boot svg { animation: boot-breathe 1.6s ease-in-out infinite alternate; }
+  html.booting .boot i::after { animation: boot-line 1.2s cubic-bezier(.65, 0, .35, 1) infinite; }
+}
+@keyframes boot-breathe { from { opacity: .45; } to { opacity: 1; } }
+@keyframes boot-line { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+/* the product bottle's pointer light, inside the bottle's own outline */
+.pstage__gloss::after { content: ""; position: absolute; inset: 0; mix-blend-mode: screen; opacity: 0; transition: opacity 500ms ease;
+  background: radial-gradient(38% 30% at var(--gx, 50%) var(--gy, 35%), rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 70%); }
+.pstage__gloss.is-lit::after { opacity: 1; }
+.credits__more summary { cursor: pointer; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+.credits__more summary:hover { color: var(--ink); }
+.credits__more[open] summary { margin-bottom: 8px; }
+
+/* the landing's adverts taking turns: each a whole screen, cross-fading */
+.adrot.adstage { display: block; padding: 0; height: 100vh; height: 100svh; min-height: 560px; background: #111; }
+.adrot__slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 1100ms ease, visibility 0s linear 1100ms; }
+.adrot__slide.is-active { opacity: 1; visibility: visible; transition: opacity 1100ms ease; }
+.adrot__slide > .scr { height: 100%; min-height: 0; }
+.adrot .adstage__ctrl { position: absolute; z-index: 5; left: 50%; bottom: calc(var(--fold) + 34px); translate: -50% 0; width: auto; gap: 10px; color: #fff; }
+.adrot .adstage__ctrl .iconbtn--line { width: 40px; height: 40px; border-color: rgba(255, 255, 255, .5); color: #fff; }
+.adrot .adstage__bars i { background: rgba(255, 255, 255, .3); }
+.adrot .adstage__bars b { background: #fff; }
+
+.adrot.on-light .adstage__ctrl { color: #111; }
+.adrot.on-light .adstage__ctrl .iconbtn--line { border-color: rgba(17, 17, 17, .45); color: #111; }
+.adrot.on-light .adstage__bars i { background: rgba(17, 17, 17, .2); }
+.adrot.on-light .adstage__bars b { background: #111; }
+
+/* phones: the slide bars share the width with the three buttons */
+@media (max-width: 767.98px) {
+  .adrot .adstage__ctrl { left: 20px; right: 20px; translate: none; gap: 8px; }
+  .adrot .adstage__bars { flex: 1; min-width: 0; margin-inline-end: 6px; }
+  .adrot .adstage__bars i { flex: 1 1 0; width: auto; max-width: 46px; }
+  .adrot .adstage__ctrl .iconbtn--line { flex: none; width: 36px; height: 36px; }
+}
+
+/* ------------------------------------------------------------------ signature card ("From our own house") */
+/* set like the reference card: the photograph fills the screen in black and white with a little grain, a plain white
+   card lies over it (no grain), and on the card the title is split in two, its first word high on the left and its
+   second low on the right, the bottle floating between them in its own colours (with the grain on it), catching the
+   light and following the mouse a little; a glass pill beside the bottle leads to the house's perfumes, a paragraph
+   sits low on the left, and a hairline with a notch at the foot leads on. Everything on the card is sized from the
+   card itself (container units), so it keeps its places on any screen; a tall card (phones) has its own places. */
+.sigc {
+  --card-x: clamp(14px, 4.2vw, 64px); --card-bottom: clamp(46px, 9.5svh, 96px); --sigc-ink: #3e3031; --sigc-ink-2: #5a5253;
+  position: relative; display: block; padding: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: clip; isolation: isolate; background: #2a2a2a;
+}
+.sigc__bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.sigc__photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; filter: grayscale(1) contrast(1.06) brightness(.8); user-select: none; }
+.sigc__grain { position: absolute; inset: 0; pointer-events: none; background: url('../v2/grain-a.webp') repeat; background-size: 260px 260px; opacity: .3; }
+/* the header reads over the photograph's top: a soft shade there */
+.sigc__bg::after { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--hdr-space, 120px) + 40px); background: linear-gradient(to bottom, rgba(0, 0, 0, .32), transparent); pointer-events: none; }
+.sigc__card { position: absolute; inset: var(--hdr-space) var(--card-x) var(--card-bottom); container: sigc / size; overflow: hidden; background: #f4f4f2; color: var(--sigc-ink); }
+/* the composition, from the words' lengths (--l1, --l2) and the bottle's shape (--ba): the first word starts at the
+   margin, the bottle stands just after it with its upper corner over the word's last letter, and the second word starts
+   just under the bottle's lower corner, so the bottle only grazes one letter of each (the tilt gives the corners);
+   the words are as large as the card's width allows for that, and never taller than the card allows */
+.sigc__card { --sa: 4.6cqw; --bh: 60cqh; --bw: calc(var(--bh) * var(--ba, .63)); --ov: .9cqw; --cw: .71;
+  --fs: min(30cqh, calc((100cqw - 2 * var(--sa) - var(--bw) + 2 * var(--ov)) / (var(--cw) * (var(--l1, 3) + var(--l2, 5)))));
+  --w1: calc(var(--cw) * var(--l1, 3) * var(--fs)); }
+
+/* the title, split: sized so the longer word fits its half of the card, never taller than the card allows */
+.sigc__title { position: absolute; inset: 0; z-index: 1; margin: 0; pointer-events: none; font-family: 'Gilda Display', var(--f-display); font-weight: 400; color: var(--sigc-ink); text-transform: uppercase; }
+.sigc__w { position: absolute; font-size: var(--fs); line-height: .78; letter-spacing: .004em; white-space: nowrap; }
+.sigc__w--a { inset-inline-start: var(--sa); top: 15cqh; }
+.sigc__w--b { inset-inline-start: calc(var(--sa) + var(--w1) + var(--bw) - 2 * var(--ov)); bottom: 23cqh; }
+
+/* the bottle: floating, shining, grained, and following the pointer a little (assets/js/ui/ads.js) */
+.sigc__bottle { position: absolute; z-index: 2; inset-inline-start: calc(var(--sa) + var(--w1) + var(--bw) / 2 - var(--ov)); top: 50%; display: block; height: var(--bh); aspect-ratio: var(--ba, .63);
+  margin-inline-start: calc(var(--bw) / -2); translate: 0 -50%; rotate: -6deg; }
+[dir="rtl"] .sigc__bottle { rotate: 6deg; }
+.sigc__float { position: relative; display: block; width: 100%; height: 100%; will-change: transform; }
+.sigc__cut { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; filter: drop-shadow(0 32px 30px rgba(46, 28, 18, .22)) drop-shadow(0 8px 10px rgba(46, 28, 18, .12)); }
+.sigc__bgrain, .sigc__gloss { position: absolute; inset: 0; pointer-events: none; -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; }
+.sigc__bgrain { background: url('../v2/grain-a.webp') repeat; background-size: 180px 180px; opacity: .42; mix-blend-mode: overlay; }
+.sigc__gloss { overflow: hidden; }
+.sigc__gloss::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 70%; mix-blend-mode: screen; transform: translateX(-130%);
+  background: linear-gradient(104deg, transparent 0%, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .78) 48%, rgba(255, 255, 255, .24) 58%, transparent 74%); }
+@media (prefers-reduced-motion: no-preference) {
+  .sigc__float { animation: sigc-float 6.5s ease-in-out 1.2s infinite alternate; }
+  .sigc__gloss::before { animation: sweep-x 6.5s cubic-bezier(.45, 0, .2, 1) 2s infinite; }
+}
+@keyframes sigc-float { from { translate: 0 0; } to { translate: 0 -1.6cqh; } }
+
+/* the pill where the reference has its price tag: liquid glass laid over the bottle's edge, leading to the house's
+   perfumes. A barely tinted layer frosts and brightens what is behind it, and in Chromium a lens bends it at the rim
+   (#wc-lens in the sprite); a bright rim and a soft highlight across the top give it its thickness */
+.sigc__pill { position: absolute; z-index: 3; inset-inline-start: calc(var(--sa) + var(--w1) + var(--bw) * .72 - var(--ov)); top: 31cqh; isolation: isolate;
+  display: flex; align-items: center; gap: max(10px, 1cqw); padding: max(6px, .6cqw) max(20px, 2.1cqw) max(6px, .6cqw) max(6px, .6cqw);
+  border-radius: 999px; color: var(--sigc-ink); text-decoration: none;
+  box-shadow: 0 22px 44px -22px rgba(30, 20, 20, .45), 0 3px 8px -3px rgba(30, 20, 20, .14); transition: box-shadow 400ms ease, translate 500ms var(--ease-out); }
+.sigc__pill::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: rgba(255, 255, 255, .12); -webkit-backdrop-filter: blur(1.5px) saturate(1.9) brightness(1.06); backdrop-filter: blur(1.5px) saturate(1.9) brightness(1.06); }
+html.lg .sigc__pill::before { filter: url(#wc-lens); }
+.sigc__pill::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .42) 0%, rgba(255, 255, 255, .1) 46%, rgba(255, 255, 255, 0) 54%, rgba(255, 255, 255, .14) 100%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .95), inset 1.5px 0 0 rgba(255, 255, 255, .55), inset -1.5px 0 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(255, 255, 255, .5),
+    inset 0 0 0 1px rgba(255, 255, 255, .3), inset 0 14px 18px -16px rgba(255, 255, 255, .95), inset 0 -12px 20px -16px rgba(40, 24, 20, .22); }
+.sigc__pill > * { position: relative; z-index: 1; }
+.sigc__thumb { display: grid; place-items: center; width: max(40px, 4.3cqw); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: rgba(255, 255, 255, .5); -webkit-backdrop-filter: blur(5px) saturate(1.4); backdrop-filter: blur(5px) saturate(1.4); box-shadow: 0 6px 16px -8px rgba(30, 20, 20, .45), inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .8); }
+.sigc__thumb img { height: 74%; width: auto; }
+.sigc__pt { display: grid; gap: .25em; font-family: 'Outfit', var(--f-body); line-height: 1.1; }
+.sigc__pt b { font-weight: 400; font-size: clamp(11px, 1.12cqw, 17px); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+.sigc__pt i { font-size: clamp(11px, 1.05cqw, 16px); color: var(--sigc-ink-2); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .sigc__pill:hover { translate: 0 -2px; box-shadow: 0 28px 50px -22px rgba(30, 20, 20, .5), 0 3px 8px -3px rgba(30, 20, 20, .16); } }
+
+.sigc__text { position: absolute; z-index: 2; inset-inline-start: 4.6cqw; bottom: 15cqh; width: 26cqw; max-width: 24em; margin: 0; font-family: 'Outfit', var(--f-body); font-weight: 300; font-size: clamp(13px, 1.42cqw, 21px); line-height: 1.38; color: var(--sigc-ink-2); }
+
+/* the foot: a hairline across the card, a raised notch at its middle, and the way to the next screen in it */
+.sigc__foot { position: absolute; inset-inline: 0; bottom: 7.2cqh; height: 1px; background: rgba(62, 48, 49, .14); }
+.sigc__notch { position: absolute; left: 50%; bottom: 0; width: max(56px, 5cqw); height: max(24px, 3.6cqh); translate: -50% 0; border: 1px solid rgba(62, 48, 49, .14); border-bottom: 0; border-radius: 14px 14px 0 0; background: #f4f4f2; }
+.sigc__down { position: absolute; z-index: 3; left: 50%; bottom: calc(7.2cqh - 13px); display: grid; place-items: center; width: 30px; height: 30px; padding: 0; translate: -50% 0; border: 1px solid rgba(62, 48, 49, .3); border-radius: 50%; background: transparent; color: var(--sigc-ink); cursor: pointer; transition: background-color 300ms ease, color 300ms ease; }
+.sigc__down .i { width: 14px; height: 14px; rotate: 90deg; }
+@media (hover: hover) and (pointer: fine) { .sigc__down:hover { background: var(--sigc-ink); color: #f4f4f2; } }
+
+/* the folio sits in the strip of photograph under the card, in light letters */
+.sigc .folio { bottom: calc(var(--card-bottom) / 2 - 7px); inset-inline-start: var(--card-x); inset-inline-end: calc(var(--edge) + 56px + 18px); color: rgba(255, 255, 255, .84); }
+
+/* a tall card (phones, narrow windows): the words high and low, the bottle between, the pill to its side */
+@container sigc (aspect-ratio < 1) {
+  .sigc__title, .sigc__bottle { --sa: 6cqw; --bh: 38cqh; --bw: calc(38cqh * var(--ba, .63)); --fs: min(17cqh, calc(88cqw / (var(--cw) * max(var(--l1, 3), var(--l2, 5))))); }
+  .sigc__w--a { inset-inline-start: var(--sa); top: 8cqh; }
+  .sigc__w--b { inset-inline-start: auto; inset-inline-end: var(--sa); bottom: 25cqh; }
+  .sigc__bottle { inset-inline-start: 50%; top: 49%; }
+  .sigc__pill { inset-inline-start: auto; inset-inline-end: 5cqw; top: 19.5cqh; gap: 8px; padding: 5px 14px 5px 5px; }
+  .sigc__thumb { width: 36px; }
+  .sigc__pt b, .sigc__pt i { font-size: 11px; }
+  .sigc__text { inset-inline-start: 6cqw; bottom: 12cqh; width: 74cqw; font-size: 14px; }
+  .sigc__foot { bottom: 5.5cqh; }
+  .sigc__down { bottom: calc(5.5cqh - 13px); }
+}
+@media (max-width: 767.98px) { .sigc { --card-x: 12px; --card-bottom: max(58px, 8.5svh); } }
+
+/* the arrival: the card rises over the photograph, then the bottle, then the pill and the words */
+.has-pager .sigc__card { clip-path: inset(0); transition: clip-path 1200ms cubic-bezier(.65, 0, .25, 1) 80ms; }
+.has-pager .sigc:not(.was-here) .sigc__card { clip-path: inset(100% 0 0 0); }
+.has-pager .sigc__bottle { transition: opacity 900ms ease 520ms, translate 1400ms var(--ease-out) 520ms; }
+.has-pager .sigc:not(.was-here) .sigc__bottle { opacity: 0; translate: 0 -42%; }
+.has-pager :is(.sigc__pill, .sigc__text, .sigc__down) { transition: opacity 800ms ease 1000ms, transform 1000ms var(--ease-out) 1000ms; }
+.has-pager .sigc:not(.was-here) :is(.sigc__pill, .sigc__text) { opacity: 0; transform: translateY(14px); }
+.has-pager .sigc:not(.was-here) .sigc__down { opacity: 0; }
+.has-pager .sigc__photo { transition: scale 2400ms var(--ease-out) 80ms; }
+.has-pager .sigc:not(.was-here) .sigc__photo { scale: 1.08; }
+
+/* Arabic, Urdu, Hindi and Russian: the reference's faces are Latin only, so these take the house faces */
+html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="ru"]) .sigc__title { font-family: var(--f-display); text-transform: none; }
+html:is([lang="ar"], [lang="ur"], [lang="hi"]) .sigc__w { line-height: 1.05; }
+html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="ru"]) :is(.sigc__pt, .sigc__text) { font-family: var(--f-body); }
+html:is([lang="ar"], [lang="ur"], [lang="hi"]) .sigc__pt b { text-transform: none; letter-spacing: 0; }
+
+.pstage__slide { position: relative; z-index: 1; }
+
+/* section headings (the shelves, Shop by brand, Since 1986, Visit us, the product page's rows) in capitals; the
+   navigation and every other heading keep their case */
+:is(.shelf__title, .sec__title, .brands2__title, .since2__title, .contact2__title) { text-transform: uppercase; letter-spacing: .02em; }
+
+
+
+/* the frame's edge, shared by the screens and the WhatsApp button */
+:root { --edge: clamp(16px, 1.6vw, 30px); }
+.wafloat { bottom: max(var(--edge), env(safe-area-inset-bottom)); inset-inline-end: var(--edge); }
+
+
+/* the page's paper grain steps back while the signature card or a fabric advert is on screen: the card is plain white,
+   and the fabrics are smooth (the photograph and the bottle keep their own grain) */
+.grain { transition: opacity 700ms ease; }
+html:has(.sigc.is-here) .grain, html:has(.adpic--bg-fabric.is-here) .grain, html:has(.adstage.is-here .adrot__slide.is-active :is(.adpic--bg-fabric, .spread)) .grain { opacity: 0; }
+.scr--dark:has(> .fabric)::after { opacity: 0; }
+/* the signature card's words in the house faces run narrower than the Latin capitals the composition is measured in,
+   and joined Arabic letters must not lose one under the bottle: their own letter width, and a hair less overlap */
+html:is([lang="ar"], [lang="ur"]) .sigc__card { --cw: .4; --ov: .1cqw; }
+html[lang="hi"] .sigc__card { --cw: .5; --ov: .3cqw; }
+html[lang="ru"] .sigc__card { --cw: .6; }

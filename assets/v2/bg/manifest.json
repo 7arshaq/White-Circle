@@ -1,0 +1,269 @@
+{
+ "peony": {
+  "kind": "fill",
+  "W": 1920,
+  "H": 1920,
+  "src": "peony-vecteezy-2948681.jpg",
+  "pieces": [
+   {
+    "file": "peony-1.svg",
+    "w": 1066,
+    "h": 1537,
+    "ha": "r",
+    "va": "b",
+    "x": -0.03,
+    "y": -0.06,
+    "ph": 0.8005,
+    "kb": 209
+   }
+  ]
+ },
+ "monstera": {
+  "kind": "boxes",
+  "W": 1280,
+  "H": 1280,
+  "src": "monstera-pixabay-7085093.jpg",
+  "pieces": [
+   {
+    "file": "monstera-1.svg",
+    "w": 608,
+    "h": 506,
+    "ha": "l",
+    "va": "b",
+    "x": -0.02,
+    "y": -0.03,
+    "ph": 0.3953,
+    "kb": 22
+   },
+   {
+    "file": "monstera-2.svg",
+    "w": 330,
+    "h": 429,
+    "ha": "r",
+    "va": "t",
+    "x": -0.02,
+    "y": -0.02,
+    "ph": 0.3352,
+    "kb": 19
+   }
+  ]
+ },
+ "leaves": {
+  "kind": "fill",
+  "W": 1920,
+  "H": 810,
+  "src": "leaves-vecteezy-17039460.jpg",
+  "pieces": [
+   {
+    "file": "leaves-1.svg",
+    "w": 554,
+    "h": 407,
+    "ha": "l",
+    "va": "t",
+    "x": 0.02,
+    "y": 0,
+    "ph": 0.5025,
+    "kb": 36
+   },
+   {
+    "file": "leaves-2.svg",
+    "w": 533,
+    "h": 317,
+    "ha": "r",
+    "va": "t",
+    "x": 0.03,
+    "y": 0.05,
+    "ph": 0.3914,
+    "kb": 18
+   },
+   {
+    "file": "leaves-3.svg",
+    "w": 555,
+    "h": 489,
+    "ha": "r",
+    "va": "b",
+    "x": -0.05,
+    "y": -0.04,
+    "ph": 0.6037,
+    "kb": 35
+   },
+   {
+    "file": "leaves-4.svg",
+    "w": 512,
+    "h": 307,
+    "ha": "l",
+    "va": "b",
+    "x": -0.03,
+    "y": 0.03,
+    "ph": 0.379,
+    "kb": 27
+   }
+  ]
+ },
+ "lily": {
+  "kind": "fill",
+  "W": 1875,
+  "H": 1866,
+  "src": "lily-vecteezy-71316548.jpg",
+  "pieces": [
+   {
+    "file": "lily-1.svg",
+    "w": 1308,
+    "h": 678,
+    "ha": "l",
+    "va": "t",
+    "x": -0.03,
+    "y": -0.01,
+    "ph": 0.3633,
+    "kb": 105
+   },
+   {
+    "file": "lily-2.svg",
+    "w": 1308,
+    "h": 678,
+    "ha": "r",
+    "va": "b",
+    "x": -0.03,
+    "y": -0.01,
+    "ph": 0.3633,
+    "kb": 107
+   }
+  ]
+ },
+ "topo": {
+  "kind": "cover",
+  "W": 1920,
+  "H": 1248,
+  "src": "topo-vecteezy-28050943.jpg",
+  "pieces": [
+   {
+    "file": "topo-1.svg",
+    "w": 1920,
+    "h": 1248,
+    "ha": "r",
+    "va": "b",
+    "x": 0.0,
+    "y": 0.0,
+    "ph": 1.0,
+    "kb": 49
+   }
+  ]
+ },
+ "sage": {
+  "kind": "fill",
+  "W": 1920,
+  "H": 1920,
+  "src": "sage-vecteezy-67415451.jpg",
+  "pieces": [
+   {
+    "file": "sage-1.svg",
+    "w": 1294,
+    "h": 1272,
+    "ha": "l",
+    "va": "t",
+    "x": -0.05,
+    "y": -0.04,
+    "ph": 0.6625,
+    "kb": 78
+   }
+  ]
+ },
+ "rose": {
+  "kind": "fill",
+  "W": 1920,
+  "H": 1920,
+  "src": "rose-vecteezy-3132301.jpg",
+  "pieces": [
+   {
+    "file": "rose-1.svg",
+    "w": 656,
+    "h": 774,
+    "ha": "r",
+    "va": "t",
+    "x": 0.05,
+    "y": 0.06,
+    "ph": 0.4031,
+    "kb": 106
+   },
+   {
+    "file": "rose-2.svg",
+    "w": 730,
+    "h": 831,
+    "ha": "l",
+    "va": "b",
+    "x": 0.05,
+    "y": 0.02,
+    "ph": 0.4328,
+    "kb": 121
+   }
+  ]
+ },
+ "jasmine": {
+  "kind": "fill",
+  "W": 1785,
+  "H": 1920,
+  "src": "jasmine-vecteezy-45788127.jpg",
+  "pieces": [
+   {
+    "file": "jasmine-1.svg",
+    "w": 1785,
+    "h": 1920,
+    "ha": "r",
+    "va": "b",
+    "x": -0.06,
+    "y": -0.04,
+    "ph": 1.0,
+    "kb": 88
+   }
+  ]
+ },
+ "corners": {
+  "kind": "fill",
+  "W": 1280,
+  "H": 853,
+  "src": "corners-pixabay-5718624.png",
+  "pieces": [
+   {
+    "file": "corners-1.svg",
+    "w": 607,
+    "h": 853,
+    "ha": "l",
+    "va": "b",
+    "x": 0.0,
+    "y": 0.0,
+    "ph": 1.0,
+    "kb": 96
+   },
+   {
+    "file": "corners-2.svg",
+    "w": 745,
+    "h": 232,
+    "ha": "r",
+    "va": "t",
+    "x": 0.0082,
+    "y": 0.0,
+    "ph": 0.272,
+    "kb": 31
+   }
+  ]
+ },
+ "lemon": {
+  "kind": "fill",
+  "W": 1920,
+  "H": 1920,
+  "src": "lemon-vecteezy-7947915.jpg",
+  "pieces": [
+   {
+    "file": "lemon-1.svg",
+    "w": 1310,
+    "h": 1378,
+    "ha": "l",
+    "va": "b",
+    "x": -0.04,
+    "y": -0.06,
+    "ph": 0.7177,
+    "kb": 79
+   }
+  ]
+ }
+}

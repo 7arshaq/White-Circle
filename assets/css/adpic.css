@@ -1,0 +1,331 @@
+/* A picture advert: the owner's own graphic filling a screen, with words, an offer and buttons laid over it.
+   Shared by the site (app/views/partials/adpic.php) and the admin's live preview (admin.js), so the preview is the
+   advert itself. Everything is sized from the advert's own box (container units), so it scales to any screen and to
+   the small preview alike. */
+
+@font-face { font-family: 'Pinyon Script'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/pinyon-script-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Anton'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/anton-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
+
+.adpic {
+  --ad-display: 'Bellefair', 'Noto Naskh Arabic', serif;
+  --ad-body: 'Mulish', 'Noto Sans Arabic', sans-serif;
+  --gx: 7cqw; --gy: 15cqh;
+  position: relative; display: block; height: 100vh; height: 100svh; min-height: 560px; padding: 0;
+  container-type: size; overflow: clip; isolation: isolate; background: #111; color: var(--adc);
+}
+.adpic--light { --adc: #f7f5f0; --adc2: rgba(247, 245, 240, .84); --adbg: #f7f5f0; --adfg: #111; }
+.adpic--dark { --adc: #111; --adc2: rgba(17, 17, 17, .78); --adbg: #111; --adfg: #f7f5f0; }
+.adpic__media { position: absolute; inset: 0; z-index: -2; display: block; }
+.adpic__media img, .adpic__media picture { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50% 50%); }
+
+/* a soft shade on the words' side, so they read over any picture */
+.adpic--shade::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--shade); }
+.adpic--light { --sc: rgba(0, 0, 0, .52); }
+.adpic--dark { --sc: rgba(255, 255, 255, .62); }
+.adpic--tl, .adpic--ml, .adpic--bl { --shade: linear-gradient(90deg, var(--sc) 0%, transparent 62%); }
+.adpic--tr, .adpic--mr, .adpic--br { --shade: linear-gradient(270deg, var(--sc) 0%, transparent 62%); }
+.adpic--tc { --shade: linear-gradient(180deg, var(--sc) 0%, transparent 60%); }
+.adpic--bc { --shade: linear-gradient(0deg, var(--sc) 0%, transparent 60%); }
+.adpic--mc { --shade: radial-gradient(62% 58% at 50% 50%, var(--sc) 0%, transparent 78%); }
+[dir="rtl"] .adpic--tl, [dir="rtl"] .adpic--ml, [dir="rtl"] .adpic--bl { --shade: linear-gradient(270deg, var(--sc) 0%, transparent 62%); }
+[dir="rtl"] .adpic--tr, [dir="rtl"] .adpic--mr, [dir="rtl"] .adpic--br { --shade: linear-gradient(90deg, var(--sc) 0%, transparent 62%); }
+
+/* every piece stands at its own point (see ad_layout in app/lib/catalog.php): --x/--y in hundredths of the advert,
+   held by its nearest edge (--ax/--ay: 0, 50 or 100), and sized by --s; the phone's places take over in a narrow box */
+.adel { --x: var(--dx, 50); --y: var(--dy, 50); --s: var(--ds, 1); --ax: var(--dax, 50); --ay: var(--day, 50);
+  position: absolute; z-index: 2; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); margin: 0;
+  translate: calc(var(--ax) * -1%) calc(var(--ay) * -1%); scale: var(--s); transform-origin: calc(var(--ax) * 1%) calc(var(--ay) * 1%); }
+.adpic__words { display: grid; gap: 1.8cqh; width: max-content; max-width: min(48cqw, 680px); }
+.al-d-l.adpic__words { justify-items: left; text-align: left; }
+.al-d-c.adpic__words { justify-items: center; text-align: center; max-width: min(66cqw, 900px); }
+.al-d-r.adpic__words { justify-items: right; text-align: right; }
+.al-d-l .adpic__btns, .adpic__btns.al-d-l { justify-content: left; }
+.al-d-c .adpic__btns, .adpic__btns.al-d-c { justify-content: center; }
+.al-d-r .adpic__btns, .adpic__btns.al-d-r { justify-content: right; }
+.adel.adpic__text, .adel.adpic__price { max-width: min(40cqw, 34em); }
+.adel.adpic__text.al-d-c { text-align: center; } .adel.adpic__text.al-d-r { text-align: right; }
+@container (max-width: 700px) {
+  .adel { --x: var(--mx, var(--dx, 50)); --y: var(--my, var(--dy, 50)); --s: var(--ms, 1); --ax: var(--max, var(--dax, 50)); --ay: var(--may, var(--day, 50)); }
+  .adel--donly, .only-d { display: none !important; }
+  .adpic__words.adel { max-width: 86cqw; }
+  .al-m-l.adpic__words { justify-items: left; text-align: left; }
+  .al-m-c.adpic__words { justify-items: center; text-align: center; }
+  .al-m-r.adpic__words { justify-items: right; text-align: right; }
+  .al-m-l .adpic__btns, .adpic__btns.al-m-l { justify-content: left; }
+  .al-m-c .adpic__btns, .adpic__btns.al-m-c { justify-content: center; }
+  .al-m-r .adpic__btns, .adpic__btns.al-m-r { justify-content: right; }
+  .adel.adpic__text, .adel.adpic__price { max-width: 86cqw; }
+  .adel.adpic__text.al-m-l { text-align: left; } .adel.adpic__text.al-m-c { text-align: center; } .adel.adpic__text.al-m-r { text-align: right; }
+}
+@container (min-width: 700.02px) { .adel--monly, .only-m { display: none !important; } }
+
+/* the pieces, in reading order (the script accent goes above the title in one style, under it in the others) */
+.adpic__tag { order: 1; margin: 0; font-family: var(--ad-body); font-size: clamp(10px, .95cqw, 14px); font-weight: 700; letter-spacing: .28em; text-transform: uppercase; color: var(--adc); }
+.adpic__accent { order: 4; margin: 0; color: var(--adc); }
+.adpic__title { order: 3; margin: 0; color: var(--adc); text-wrap: balance; }
+.adpic__text { order: 5; margin: 0; max-width: 34em; font-family: var(--ad-body); font-size: clamp(14px, 1.15cqw, 19px); line-height: 1.55; color: var(--adc2); }
+.adpic__price { order: 6; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2em .7em; font-family: var(--ad-display); font-size: clamp(20px, 2.1cqw, 34px); color: var(--adc); }
+.adpic__price s { font-size: .66em; color: var(--adc2); }
+.adpic__btns { order: 7; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1cqh; }
+.adpic__btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: clamp(44px, 5.6cqh, 58px);
+  padding: 0 clamp(22px, 2.4cqw, 42px); overflow: hidden; isolation: isolate; font-family: var(--ad-body); font-size: clamp(10.5px, .85cqw, 12.5px);
+  font-weight: 700; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: color 380ms ease;
+}
+.adpic__btn--solid { background: var(--adbg); color: var(--adfg); }
+.adpic__btn--line { border: 1.5px solid var(--adc); color: var(--adc); }
+.adpic__btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--adc); transform: scaleY(0); transform-origin: bottom; transition: transform 520ms cubic-bezier(.65, 0, .25, 1); }
+.adpic__btn--solid::before { background: var(--adfg); }
+@media (hover: hover) and (pointer: fine) {
+  .adpic__btn:hover::before { transform: none; }
+  .adpic__btn--line:hover { color: var(--adfg); }
+  .adpic__btn--solid:hover { color: var(--adbg); }
+}
+:is(.adpic__tag, .adpic__btn):is(:lang(ar), :lang(ur), :lang(hi)) { letter-spacing: 0; font-size: clamp(12px, 1.05cqw, 15px); }
+
+/* the offer: a round seal in a corner (or with the words) */
+.adpic__seal {
+  position: absolute; z-index: 3; display: grid; place-content: center; justify-items: center; width: min(13cqw, 21cqh, 190px); aspect-ratio: 1;
+  border-radius: 50%; background: #c8a25c; color: #111; rotate: -9deg; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .55);
+}
+.adpic__seal::after { content: ""; position: absolute; inset: 5%; border: 1px dashed rgba(17, 17, 17, .45); border-radius: 50%; }
+.adpic__seal b { font-family: 'Bellefair', serif; font-weight: 400; font-size: min(5.2cqw, 8.4cqh, 76px); line-height: .9; }
+.adpic__seal span { font-family: var(--ad-body); font-size: min(1.05cqw, 1.7cqh, 15px); font-weight: 800; letter-spacing: .3em; text-transform: uppercase; }
+.adel.adpic__seal { position: absolute; z-index: 3; }
+.adpic__seal--words { position: relative; order: 0; width: min(10cqw, 16cqh, 150px); margin-bottom: .6cqh; }
+
+/* five type styles */
+/* Classic: the house serif, large and quiet */
+.adpic--type-classic .adpic__title { font-family: var(--ad-display); font-weight: 400; font-size: min(7.4cqw, 13cqh); line-height: .95; letter-spacing: -.01em; }
+.adpic--type-classic .adpic__accent { font-family: var(--ad-display); font-size: min(2.6cqw, 4.4cqh); line-height: 1.1; color: var(--adc2); }
+/* Script + serif: a flowing script line laid over spaced capitals */
+.adpic--type-script .adpic__accent { order: 2; position: relative; z-index: 1; font-family: 'Pinyon Script', 'Bellefair', serif; font-size: min(7cqw, 12cqh); line-height: .9; margin-bottom: -3.6cqh; }
+.adpic--type-script .adpic__title { font-family: var(--ad-display); font-weight: 400; font-size: min(5.2cqw, 8.6cqh); line-height: 1; letter-spacing: .08em; text-transform: uppercase; }
+/* Bold poster: tall condensed capitals with a script line crossing their foot */
+.adpic--type-poster .adpic__title { font-family: 'Anton', 'Mulish', sans-serif; font-weight: 400; font-size: min(11cqw, 19cqh); line-height: .88; letter-spacing: .005em; text-transform: uppercase; }
+.adpic--type-poster .adpic__accent { position: relative; z-index: 1; font-family: 'Pinyon Script', serif; font-size: min(4.8cqw, 8cqh); line-height: 1; margin-top: -5.2cqh; }
+.adpic--type-poster .adpic__text { text-transform: uppercase; letter-spacing: .06em; font-size: clamp(12px, 1cqw, 16px); }
+/* Modern: light, widely spaced capitals */
+.adpic--type-modern .adpic__title { font-family: 'Jost', 'Mulish', sans-serif; font-weight: 300; font-size: min(6cqw, 10cqh); line-height: 1.04; letter-spacing: .14em; text-transform: uppercase; }
+.adpic--type-modern .adpic__accent { font-family: 'Jost', 'Mulish', sans-serif; font-weight: 500; font-size: min(1.5cqw, 2.5cqh); letter-spacing: .42em; text-transform: uppercase; }
+.adpic--type-modern .adpic__tag { font-family: 'Jost', 'Mulish', sans-serif; }
+/* Italic Didone: high-contrast italic display with plain capitals under it */
+.adpic--type-didone .adpic__title { font-family: 'Bodoni Moda', 'Bellefair', serif; font-style: italic; font-weight: 600; font-size: min(7cqw, 12cqh); line-height: .95; letter-spacing: -.01em; }
+.adpic--type-didone .adpic__accent { font-family: var(--ad-body); font-weight: 600; font-size: min(1.35cqw, 2.3cqh); letter-spacing: .3em; text-transform: uppercase; }
+/* scripts and Latin-only display faces give way to the house faces in Arabic, Urdu and Hindi */
+.adpic :is(.adpic__title, .adpic__accent):is(:lang(ar), :lang(ur), :lang(hi)) { font-family: var(--ad-display); font-style: normal; letter-spacing: 0; text-transform: none; }
+
+/* the folio reads in the words' colour */
+.adpic .folio { color: var(--adc2); }
+
+/* narrow boxes (phones, and the admin's phone preview): the words take the width; sizes from the width */
+@container (max-width: 700px) {
+  .adpic { --gx: 7cqw; --gy: 14cqh; }
+  .adpic--type-classic .adpic__title { font-size: 13cqw; }
+  .adpic--type-script .adpic__accent { font-size: 14cqw; margin-bottom: -2.4cqh; }
+  .adpic--type-script .adpic__title { font-size: 9cqw; }
+  .adpic--type-poster .adpic__title { font-size: 17cqw; }
+  .adpic--type-poster .adpic__accent { font-size: 9cqw; margin-top: -3cqh; }
+  .adpic--type-modern .adpic__title { font-size: 10cqw; }
+  .adpic--type-modern .adpic__accent { font-size: 3cqw; }
+  .adpic--type-didone .adpic__title { font-size: 12cqw; }
+  .adpic--type-didone .adpic__accent { font-size: 2.8cqw; }
+  .adpic__seal { width: 26cqw; }
+  .adpic__seal b { font-size: 10cqw; }
+  .adpic__seal span { font-size: 2.4cqw; }
+  .adpic__seal--words { width: 22cqw; }
+}
+/* the poster's script line just meets the foot of the capitals, with a faint halo so the crossing reads */
+.adpic--type-poster .adpic__accent { margin-top: -2.8cqh; text-shadow: 0 0 .18em var(--halo), 0 0 .05em var(--halo); }
+.adpic--type-script .adpic__accent { text-shadow: 0 0 .16em var(--halo); }
+.adpic--light { --halo: rgba(0, 0, 0, .55); }
+.adpic--dark { --halo: rgba(255, 255, 255, .7); }
+@container (max-width: 700px) { .adpic--type-poster .adpic__accent { margin-top: -1.6cqh; } }
+
+/* the picture does not mirror in Arabic and Urdu, so neither do the places on it (or the shade beside the words) */
+[dir="rtl"] .adpic--tl, [dir="rtl"] .adpic--ml, [dir="rtl"] .adpic--bl { --shade: linear-gradient(90deg, var(--sc) 0%, transparent 62%); }
+[dir="rtl"] .adpic--tr, [dir="rtl"] .adpic--mr, [dir="rtl"] .adpic--br { --shade: linear-gradient(270deg, var(--sc) 0%, transparent 62%); }
+.adpic .adpic__accent:is(:lang(ar), :lang(ur), :lang(hi)) { margin: 0; text-shadow: none; font-size: min(3.4cqw, 5.6cqh); }
+.adpic.adpic--preset .adpic__accent:is(:lang(ar), :lang(ur), :lang(hi)) { font-size: min(calc(var(--aw, 4) * 1cqw), calc(var(--ah, 7) * 1cqh)); }
+
+/* ==================================================================== adverts, round 2 */
+/* a fabric in any colour: the colour, the fabric's shadows multiplied over it and its sheen screened over it
+   (maps from tools/build-fabric-bg.py; wide on computers, tall on phones); no grain */
+.adpic--bg-fabric { background: var(--fab, #141414); }
+.fabric { position: absolute; inset: 0; z-index: -2; overflow: hidden; isolation: isolate; background: var(--fab, #141414); pointer-events: none; }
+.fabric::before, .fabric::after { content: ""; position: absolute; inset: 0; background-position: center; background-size: cover; background-repeat: no-repeat; }
+.fabric::before { mix-blend-mode: multiply; opacity: var(--fab-depth, .9); }
+.fabric::after { mix-blend-mode: screen; opacity: var(--fab-sheen, .55); }
+.fabric--satin::before { background-image: url('../v2/fabric/satin-shade-wide.webp'); } .fabric--satin::after { background-image: url('../v2/fabric/satin-sheen-wide.webp'); }
+.fabric--silk::before { background-image: url('../v2/fabric/silk-shade-wide.webp'); } .fabric--silk::after { background-image: url('../v2/fabric/silk-sheen-wide.webp'); }
+.fabric--velvet::before { background-image: url('../v2/fabric/velvet-shade-wide.webp'); } .fabric--velvet::after { background-image: url('../v2/fabric/velvet-sheen-wide.webp'); }
+.fabric--drape::before { background-image: url('../v2/fabric/drape-shade-wide.webp'); } .fabric--drape::after { background-image: url('../v2/fabric/drape-sheen-wide.webp'); }
+@media (max-aspect-ratio: 1/1) {
+  .fabric--satin::before { background-image: url('../v2/fabric/satin-shade-tall.webp'); } .fabric--satin::after { background-image: url('../v2/fabric/satin-sheen-tall.webp'); }
+  .fabric--silk::before { background-image: url('../v2/fabric/silk-shade-tall.webp'); } .fabric--silk::after { background-image: url('../v2/fabric/silk-sheen-tall.webp'); }
+  .fabric--velvet::before { background-image: url('../v2/fabric/velvet-shade-tall.webp'); } .fabric--velvet::after { background-image: url('../v2/fabric/velvet-sheen-tall.webp'); }
+  .fabric--drape::before { background-image: url('../v2/fabric/drape-shade-tall.webp'); } .fabric--drape::after { background-image: url('../v2/fabric/drape-sheen-tall.webp'); }
+}
+/* inside an advert the advert's own shape decides (so the admin's previews match whatever the admin's window is) */
+@container (aspect-ratio >= 1) {
+  .adpic .fabric--satin::before { background-image: url('../v2/fabric/satin-shade-wide.webp'); } .adpic .fabric--satin::after { background-image: url('../v2/fabric/satin-sheen-wide.webp'); }
+  .adpic .fabric--silk::before { background-image: url('../v2/fabric/silk-shade-wide.webp'); } .adpic .fabric--silk::after { background-image: url('../v2/fabric/silk-sheen-wide.webp'); }
+  .adpic .fabric--velvet::before { background-image: url('../v2/fabric/velvet-shade-wide.webp'); } .adpic .fabric--velvet::after { background-image: url('../v2/fabric/velvet-sheen-wide.webp'); }
+  .adpic .fabric--drape::before { background-image: url('../v2/fabric/drape-shade-wide.webp'); } .adpic .fabric--drape::after { background-image: url('../v2/fabric/drape-sheen-wide.webp'); }
+}
+@container (aspect-ratio < 1) {
+  .adpic .fabric--satin::before { background-image: url('../v2/fabric/satin-shade-tall.webp'); } .adpic .fabric--satin::after { background-image: url('../v2/fabric/satin-sheen-tall.webp'); }
+  .adpic .fabric--silk::before { background-image: url('../v2/fabric/silk-shade-tall.webp'); } .adpic .fabric--silk::after { background-image: url('../v2/fabric/silk-sheen-tall.webp'); }
+  .adpic .fabric--velvet::before { background-image: url('../v2/fabric/velvet-shade-tall.webp'); } .adpic .fabric--velvet::after { background-image: url('../v2/fabric/velvet-sheen-tall.webp'); }
+  .adpic .fabric--drape::before { background-image: url('../v2/fabric/drape-shade-tall.webp'); } .adpic .fabric--drape::after { background-image: url('../v2/fabric/drape-sheen-tall.webp'); }
+}
+.fabric--velvet { --fab-sheen: .4; }
+
+/* paper grain over the advert, picture or art */
+.adpic__grain { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url('../v2/grain-a.webp') repeat; background-size: 280px 280px; opacity: .55; }
+.adpic--dark .adpic__grain { opacity: .45; }
+
+/* a perfume's bottle standing in the advert, wherever it was put, with the landing's light; it leans away from the
+   edge that holds it */
+.adpic__bottle { position: relative; display: block; height: min(66cqh, 74cqw); rotate: var(--tilt, -9deg); }
+.adel--bottle.al-d-l { --tilt: 9deg; } .adel--bottle.al-d-c { --tilt: -6deg; }
+.adpic__bfloat { position: relative; display: block; height: 100%; }
+.adpic__bfloat img { display: block; height: 100%; width: auto; max-width: none; filter: drop-shadow(0 34px 30px rgba(0, 0, 0, .34)) drop-shadow(0 8px 10px rgba(0, 0, 0, .14)); }
+.adpic__bgloss { position: absolute; inset: 0; overflow: hidden; -webkit-mask: var(--m) center / 100% 100% no-repeat; mask: var(--m) center / 100% 100% no-repeat; pointer-events: none; }
+.adpic__bgloss::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 70%; mix-blend-mode: screen; transform: translateX(-120%);
+  background: linear-gradient(104deg, transparent 0%, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .8) 48%, rgba(255, 255, 255, .26) 58%, transparent 74%); }
+@media (prefers-reduced-motion: no-preference) {
+  .adpic__bfloat { animation: land-float 7s ease-in-out 1s infinite alternate; }
+  .adpic__bgloss::before { animation: sweep-x 6.5s cubic-bezier(.45, 0, .2, 1) 1.6s infinite; }
+}
+@container (max-width: 700px) {
+  .adpic__bottle { height: 40cqh; }
+  .adel--bottle { --tilt: -9deg; } .adel--bottle.al-m-l { --tilt: 9deg; } .adel--bottle.al-m-c { --tilt: -6deg; }
+}
+
+/* ---------------------------------------------------------------- the text pairings */
+/* each sets its two faces and how the second line meets the first; sizes come from --tw/--th (title) and --aw/--ah
+   (second line), in hundredths of the advert's width and height, larger on narrow screens */
+.adpic--preset .adpic__title { font-size: min(calc(var(--tw, 7) * 1cqw), calc(var(--th, 12) * 1cqh)); line-height: var(--tl, .95); font-weight: 400; letter-spacing: 0; text-transform: none; font-style: normal; }
+.adpic--preset .adpic__accent { font-size: min(calc(var(--aw, 4) * 1cqw), calc(var(--ah, 7) * 1cqh)); line-height: 1; font-weight: 400; position: relative; z-index: 1; margin: 0; letter-spacing: 0; text-transform: none; font-style: normal; }
+.adpic--preset .adpic__tag { font-family: 'Montserrat', var(--ad-body); font-weight: 600; letter-spacing: .3em; }
+@container (max-width: 700px) {
+  .adpic--preset .adpic__title { font-size: min(calc(var(--tw, 7) * 1.85cqw), calc(var(--th, 12) * .8cqh)); }
+  .adpic--preset .adpic__accent { font-size: min(calc(var(--aw, 4) * 1.85cqw), calc(var(--ah, 7) * .8cqh)); }
+}
+/* tag under the title instead of over it */
+.adpic--type-seasons, .adpic--type-bodoni, .adpic--type-times, .adpic--type-safira, .adpic--type-fresca, .adpic--type-screen, .adpic--type-playfairsc { --tag-order: 5; }
+.adpic--preset .adpic__tag { order: var(--tag-order, 1); }
+.adpic--preset .adpic__text { order: 6; }
+
+/* Old money: a tall script word laid over the top of a heavy serif word */
+.adpic--type-oldmoney { --tw: 9.5; --th: 16; --tl: .86; --aw: 10; --ah: 17; }
+.adpic--type-oldmoney .adpic__title { font-family: 'Playfair Display', serif; font-weight: 800; letter-spacing: -.025em; order: 3; }
+.adpic--type-oldmoney .adpic__accent { font-family: 'Corinthia', cursive; font-weight: 700; order: 2; margin-bottom: -.42em; margin-inline-start: .7em; line-height: .8; }
+/* The Seasons: a roman word, its italic partner tucked under, small spaced capitals */
+.adpic--type-seasons { --tw: 6.4; --th: 11; --tl: .88; --aw: 6.4; --ah: 11; }
+.adpic--type-seasons .adpic__title { font-family: 'Playfair Display', serif; font-weight: 500; }
+.adpic--type-seasons .adpic__accent { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 400; margin-top: -.16em; }
+/* Bodoni: bold italic Didone over two lines */
+.adpic--type-bodoni { --tw: 6.8; --th: 11.5; --tl: .92; --aw: 6.8; --ah: 11.5; }
+.adpic--type-bodoni .adpic__title, .adpic--type-bodoni .adpic__accent { font-family: 'Bodoni Moda', serif; font-style: italic; font-weight: 800; letter-spacing: -.01em; }
+.adpic--type-bodoni .adpic__accent { margin-top: -.08em; }
+.adpic--type-bodoni .adpic__tag { font-family: 'Josefin Sans', var(--ad-body); font-weight: 600; letter-spacing: .14em; }
+/* Sloop: a calligraphic script over bold wide capitals */
+.adpic--type-sloop { --tw: 8.5; --th: 14; --tl: 1.1; --aw: 2.6; --ah: 4.4; }
+.adpic--type-sloop .adpic__title { font-family: 'Monsieur La Doulaise', cursive; }
+.adpic--type-sloop .adpic__accent { font-family: 'Montserrat', sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; margin-top: -.35em; }
+/* Playfair capitals with a quiet Baskerville line */
+.adpic--type-playfairsc { --tw: 5.4; --th: 9; --tl: 1; --aw: 1.9; --ah: 3.2; }
+.adpic--type-playfairsc .adpic__title { font-family: 'Playfair Display', serif; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
+.adpic--type-playfairsc .adpic__accent { font-family: 'Libre Baskerville', serif; margin-top: .3em; }
+/* Times: bold roman and its italic, a sans line under */
+.adpic--type-times { --tw: 5.8; --th: 9.6; --tl: .92; --aw: 5.8; --ah: 9.6; }
+.adpic--type-times .adpic__title { font-family: 'Libre Baskerville', serif; font-weight: 700; letter-spacing: -.02em; }
+.adpic--type-times .adpic__accent { font-family: 'Libre Baskerville', serif; font-style: italic; letter-spacing: -.02em; }
+/* Symphony: a sweeping script with a small slab word nested under its tail */
+.adpic--type-symphony { --tw: 9.5; --th: 16; --tl: 1; --aw: 1.9; --ah: 3.2; }
+.adpic--type-symphony .adpic__title { font-family: 'Great Vibes', cursive; }
+.adpic--type-symphony .adpic__accent { font-family: 'Zilla Slab', serif; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; margin-top: -1.6em; margin-inline-start: 46%; }
+/* Perandory: tall heavy capitals crossed by a script line */
+.adpic--type-perandory { --tw: 7.4; --th: 12.5; --tl: .84; --aw: 5.4; --ah: 9; }
+.adpic--type-perandory .adpic__title { font-family: 'Playfair Display', serif; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; transform: scaleX(.86); transform-origin: left center; }
+.adpic--type-perandory .adpic__accent { font-family: 'Pinyon Script', cursive; margin-top: -.62em; margin-inline-start: .3em; text-shadow: 0 0 .14em var(--halo); }
+/* Safira March: thin geometric capitals over two lines */
+.adpic--type-safira { --tw: 6.2; --th: 10.5; --tl: 1; --aw: 6.2; --ah: 10.5; }
+.adpic--type-safira .adpic__title, .adpic--type-safira .adpic__accent { font-family: 'Josefin Sans', sans-serif; font-weight: 200; text-transform: uppercase; letter-spacing: .03em; }
+.adpic--type-safira .adpic__tag { font-family: 'Josefin Sans', sans-serif; font-weight: 600; letter-spacing: .02em; text-transform: none; font-size: clamp(13px, 1.3cqw, 20px); }
+/* Design Success: heavy italic capitals and a script across their foot */
+.adpic--type-design { --tw: 7.8; --th: 13; --tl: .9; --aw: 6; --ah: 10; }
+.adpic--type-design .adpic__title { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: -.01em; }
+.adpic--type-design .adpic__accent { font-family: 'Great Vibes', cursive; margin-top: -.6em; margin-inline-start: 38%; text-shadow: 0 0 .14em var(--halo); }
+/* Pairing Styles: bold geometric capitals and an engraved script crossing them */
+.adpic--type-pairing { --tw: 7.6; --th: 12.6; --tl: .9; --aw: 6.6; --ah: 11; }
+.adpic--type-pairing .adpic__title { font-family: 'Montserrat', sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -.01em; }
+.adpic--type-pairing .adpic__accent { font-family: 'Monsieur La Doulaise', cursive; margin-top: -.55em; margin-inline-start: 26%; text-shadow: 0 0 .14em var(--halo); }
+/* Stroke Beauty: outlined tall capitals with a bold script across the middle */
+.adpic--type-stroke { --tw: 13; --th: 22; --tl: .86; --aw: 6.2; --ah: 10.4; }
+.adpic--type-stroke .adpic__title { font-family: 'Bebas Neue', sans-serif; color: transparent; -webkit-text-stroke: max(1px, .012em) var(--adc); letter-spacing: .01em; }
+.adpic--type-stroke .adpic__accent { font-family: 'Yellowtail', cursive; margin-top: -1.42em; margin-inline-start: 12%; margin-bottom: .55em; }
+/* Holiday: a bold slab word with a small script line */
+.adpic--type-holiday { --tw: 8; --th: 13.4; --tl: .95; --aw: 3.3; --ah: 5.6; }
+.adpic--type-holiday .adpic__title { font-family: 'Zilla Slab', serif; font-weight: 700; letter-spacing: -.01em; }
+.adpic--type-holiday .adpic__accent { font-family: 'Yellowtail', cursive; margin-inline-start: .4em; }
+/* Mono: a bold brush script with spaced capitals under it */
+.adpic--type-mono { --tw: 10; --th: 17; --tl: 1.05; --aw: 1.8; --ah: 3; }
+.adpic--type-mono .adpic__title { font-family: 'Yellowtail', cursive; }
+.adpic--type-mono .adpic__accent { font-family: 'Montserrat', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .34em; margin-top: .2em; }
+/* Fresca: tall hairline display capitals, spaced capitals under */
+.adpic--type-fresca { --tw: 10; --th: 17; --tl: 1; --aw: 1.9; --ah: 3.2; }
+.adpic--type-fresca .adpic__title { font-family: 'Italiana', serif; text-transform: uppercase; letter-spacing: .02em; }
+.adpic--type-fresca .adpic__accent { font-family: 'Josefin Sans', sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .22em; margin-top: .3em; }
+/* Screen: a soft heavy serif with spaced capitals */
+.adpic--type-screen { --tw: 9; --th: 15; --tl: .95; --aw: 1.9; --ah: 3.2; }
+.adpic--type-screen .adpic__title { font-family: 'DM Serif Display', serif; letter-spacing: -.01em; }
+.adpic--type-screen .adpic__accent { font-family: 'Montserrat', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .32em; margin-top: .4em; }
+/* numa: a soft round display serif in small letters over two lines */
+.adpic--type-numa { --tw: 7.4; --th: 12.4; --tl: .9; --aw: 7.4; --ah: 12.4; }
+.adpic--type-numa .adpic__title, .adpic--type-numa .adpic__accent { font-family: 'Italiana', serif; font-weight: 400; letter-spacing: -.005em; text-transform: lowercase; }
+.adpic--type-numa .adpic__accent { margin-top: -.05em; }
+.adpic--type-numa .adpic__text { font-family: 'Outfit', sans-serif; font-weight: 400; }
+
+/* notes peeking from behind a bottle (product page, and adverts): a box of the bottle's own proportions (--ba, width
+   over height) stands where the bottle stands, and the notes are placed and sized in hundredths of its height, so they
+   keep their places on the bottle on any screen */
+.peek-notes { position: absolute; z-index: 0; left: 50%; top: 0; height: 100%; aspect-ratio: var(--ba, .55); translate: -50% 0; container-type: size; pointer-events: none; }
+.peek-notes__n { position: absolute; display: block; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .16)); }
+.peek-notes__n img { display: block; width: 100%; height: auto; }
+.peek-notes__n--a { inset-inline-start: -15cqh; top: 67cqh; width: 36cqh; rotate: -18deg; }
+.peek-notes__n--b { inset-inline-end: -13.4cqh; top: 1.7cqh; width: 30.6cqh; rotate: 16deg; }
+.peek-notes__n--c { inset-inline-end: -8cqh; top: 81cqh; width: 20cqh; rotate: -6deg; }
+.adpic__bfloat img { position: relative; z-index: 1; }
+.adpic__bgloss { z-index: 2; }
+
+/* picture adverts: a soft veil under the header (dark over a dark picture, light over a light one) so the header's
+   links always read, whatever the picture holds up there; fabrics are calm enough and need none */
+.adpic--bg-picture::after { content: ""; position: absolute; inset: 0 0 auto; z-index: -1; height: calc(var(--hdr-space, 120px) + 70px); pointer-events: none; background: linear-gradient(to bottom, var(--hveil) 0%, var(--hveil) 35%, transparent 100%); }
+.adpic--light { --hveil: rgba(0, 0, 0, .34); }
+.adpic--dark { --hveil: rgba(255, 255, 255, .5); }
+
+/* ---------------------------------------------------------------- luxury singles (the third reference sheet) */
+/* one display word, a small spaced line over it and a tiny spaced line under it */
+:is(.adpic--type-luxswash, .adpic--type-luxhigh, .adpic--type-luxnouveau, .adpic--type-luxheavy, .adpic--type-luxscript, .adpic--type-luxdidone, .adpic--type-luxlight) { --tw: 8.4; --th: 14; --tl: 1; --aw: 1.05; --ah: 1.8; }
+:is(.adpic--type-luxswash, .adpic--type-luxhigh, .adpic--type-luxnouveau, .adpic--type-luxheavy, .adpic--type-luxscript, .adpic--type-luxdidone, .adpic--type-luxlight) .adpic__tag { order: 1; margin-bottom: .2em; }
+:is(.adpic--type-luxswash, .adpic--type-luxhigh, .adpic--type-luxnouveau, .adpic--type-luxheavy, .adpic--type-luxscript, .adpic--type-luxdidone, .adpic--type-luxlight) .adpic__accent { order: 4; margin-top: .9em; font-family: 'Montserrat', var(--ad-body); font-weight: 500; letter-spacing: .34em; text-transform: uppercase; }
+.adpic--type-luxswash .adpic__title { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+.adpic--type-luxhigh .adpic__title { font-family: 'DM Serif Display', serif; letter-spacing: -.01em; }
+.adpic--type-luxnouveau .adpic__title { font-family: 'Italiana', serif; letter-spacing: .01em; }
+.adpic--type-luxheavy .adpic__title { font-family: 'Montserrat', sans-serif; font-weight: 800; letter-spacing: -.045em; }
+.adpic--type-luxscript { --tw: 9.5; --th: 16; }
+.adpic--type-luxscript .adpic__title { font-family: 'Great Vibes', cursive; line-height: 1.1; }
+.adpic--type-luxdidone .adpic__title { font-family: 'Bodoni Moda', 'Playfair Display', serif; font-weight: 400; text-transform: uppercase; letter-spacing: .01em; }
+.adpic--type-luxlight .adpic__title { font-family: 'Fraunces', serif; font-weight: 300; font-variation-settings: 'SOFT' 0, 'opsz' 144; letter-spacing: -.01em; }
+
+/* grain on a fabric, when chosen: on the cloth only (under the bottle and the words), light specks on a dark cloth and
+   dark specks on a light one */
+.adpic--bg-fabric.adpic--grain.adpic--light .adpic__grain { background-image: url('../v2/grain-light.webp'); opacity: .34; }
+.adpic--bg-fabric.adpic--grain.adpic--dark .adpic__grain { opacity: .42; }
+
+/* the veil under the header follows the header's colour over a picture: dark under white links, light under black */
+.adpic--hdr-dark { --hveil: rgba(0, 0, 0, .34); }
+.adpic--hdr-light { --hveil: rgba(255, 255, 255, .5); }
