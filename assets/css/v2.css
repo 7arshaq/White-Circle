@@ -1499,3 +1499,9 @@ html[lang="fr"] .wafloat.is-order .wafloat__label { font-size: 9.5px; letter-spa
 @container land (max-height: 640px) { .pager-touch .land__names .land__name { top: 25%; } .pager-touch .land__bottle { top: 53%; } .pager-touch .land__copy { top: calc(53% + 22.5cqh + 10px); } }
 .wafloat.is-order::before { inset: 0; }
 .has-buybar .toasts { bottom: calc(max(var(--edge), env(safe-area-inset-bottom)) + 68px); }
+/* on a computer the pointer no longer turns the heart's square black (that looked the same as saved, so a click
+   seemed to do nothing): pointing only darkens its frame, and saved is the one black, filled state */
+@media (hover: hover) and (pointer: fine) {
+  .wishbtn[aria-pressed="false"]:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); border-color: var(--ink); }
+  .wishbtn[aria-pressed="true"]:hover { background: #2a2826; color: var(--paper); border-color: #2a2826; }
+}
